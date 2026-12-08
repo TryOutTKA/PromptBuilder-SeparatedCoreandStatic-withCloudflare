@@ -322,7 +322,12 @@
             <tr>
               <td><code>package.json</code></td>
               <td>Manifes Node.js &amp; skrip</td>
-              <td><code>"type": "module"</code>, dependensi tunggal <code>express</code>. Skrip <code>build</code> dan <code>lint</code> menjalankan <code>node --check server.js</code>.</td>
+              <td><code>"type": "module"</code>, dependensi tunggal <code>express</code>. Skrip <code>build</code> menjalankan <code>node build.mjs</code> untuk menghasilkan folder statis <code>dist/</code> (kompatibel Cloudflare Pages) sekaligus validasi sintaks JS, sedangkan <code>lint</code> memeriksa <code>server.js</code>, <code>build.mjs</code>, dan <code>engine/quiz-engine.js</code>.</td>
+            </tr>
+            <tr>
+              <td><code>build.mjs</code></td>
+              <td>Skrip build statis (<code>dist/</code>)</td>
+              <td>Memvalidasi sintaks JS &amp; inline <code>&lt;script&gt;</code> di HTML, lalu menyalin aset publik (<code>index.html</code>, <code>doku*.html</code>, <code>engine/</code>, <code>public/</code>, <code>originalLayout/</code>) ke folder <code>dist/</code> agar deploy Cloudflare Pages berjalan otomatis tanpa mengubah setting <em>Build output directory: dist</em>.</td>
             </tr>
             <tr>
               <td><code>doku.html</code></td>
@@ -575,6 +580,7 @@
             <li><strong>Cache-Busting saat Deploy ke GitHub:</strong> Saat mengunggah revisi baru <code>quiz-engine.css</code> atau <code>quiz-engine.js</code> ke folder <code>/assets/</code> di repo GitHub Pages, naikkan parameter versi (mis. dari <code>?v=1</code> ke <code>?v=2</code>) pada tombol <code>activateStaticEnginePreset()</code> di <code>index.html</code> agar browser siswa langsung memuat engine terbaru tanpa tertahan cache lama.</li>
           </ul>
         </li>
+        <li><strong>Deploy ke Cloudflare Pages (<code>npm run build</code> &rarr; <code>dist/</code>):</strong> Karena aplikasi frontend sepenuhnya statis, Cloudflare Pages dengan pengaturan standar <em>Build command: <code>npm run build</code></em> dan <em>Build output directory: <code>dist</code></em> akan memanggil <code>build.mjs</code> untuk memvalidasi sintaks seluruh skrip dan menyalin aset frontend bersih ke <code>dist/</code> (tanpa menyertakan <code>server.js</code> maupun <code>node_modules/</code>). Bila menambah file/folder publik baru di root repo, pastikan ikut didaftarkan di <code>STATIC_FILES</code> atau <code>STATIC_DIRS</code> pada <code>build.mjs</code>.</li>
       </ol>
     </section>
 
