@@ -316,13 +316,23 @@
             </tr>
             <tr>
               <td><code>server.js</code></td>
-              <td>Server statis Node.js (Express)</td>
-              <td>Dimigrasi agar dapat berjalan di lingkungan port <code>3000</code> (<code>0.0.0.0:3000</code>). Menggunakan <code>app.use(express.static(__dirname))</code> dan middleware fallback <code>app.use((req, res) =&gt; res.sendFile(...))</code> (bukan <code>app.get('*')</code> agar aman di Express v4/v5).</td>
+              <td>Server Node.js (Express) &amp; Auth Password</td>
+              <td>Berjalan di port <code>3000</code> (<code>0.0.0.0:3000</code>). Menyajikan aset statis lewat <code>express.static(__dirname)</code> serta endpoint autentikasi password tanpa username (<code>/api/auth/status</code>, <code>/api/auth/setup</code>, <code>/api/auth/login</code>, <code>/api/auth/verify</code>, <code>/api/auth/logout</code>) memakai <code>process.env.APP_ACCESS_PASSWORD</code>, fallback klaim hash <code>scrypt</code> satu kali saat belum disetel, token Bearer HMAC-SHA256, dan pembatasan laju percobaan per IP.</td>
+            </tr>
+            <tr>
+              <td><code>functions/api/auth/[[route]].js</code></td>
+              <td>Cloudflare Pages Function (Auth Password)</td>
+              <td>Handler serverless untuk Cloudflare Pages menggunakan Web Crypto API (<code>crypto.subtle</code> SHA-256 + HMAC-SHA256) guna memverifikasi <code>APP_ACCESS_PASSWORD</code> saat di-deploy tanpa Node Express.</td>
+            </tr>
+            <tr>
+              <td><code>.env.example</code></td>
+              <td>Template variabel lingkungan</td>
+              <td>Mendefinisikan placeholder <code>APP_ACCESS_PASSWORD=</code> tanpa menyimpan rahasia mentah di repositori.</td>
             </tr>
             <tr>
               <td><code>package.json</code></td>
               <td>Manifes Node.js &amp; skrip</td>
-              <td><code>"type": "module"</code>, dependensi tunggal <code>express</code>. Skrip <code>build</code> menjalankan <code>node build.mjs</code> untuk menghasilkan folder statis <code>dist/</code> (kompatibel Cloudflare Pages) sekaligus validasi sintaks JS, sedangkan <code>lint</code> memeriksa <code>server.js</code>, <code>build.mjs</code>, dan <code>engine/quiz-engine.js</code>.</td>
+              <td><code>"type": "module"</code>, dependensi tunggal <code>express</code>. Skrip <code>build</code> menjalankan <code>node build.mjs</code> untuk menghasilkan folder statis <code>dist/</code> (kompatibel Cloudflare Pages) sekaligus validasi sintaks JS, sedangkan <code>lint</code> memeriksa <code>server.js</code>, <code>build.mjs</code>, <code>engine/quiz-engine.js</code>, dan <code>functions/api/auth/[[route]].js</code>.</td>
             </tr>
             <tr>
               <td><code>build.mjs</code></td>
@@ -373,6 +383,7 @@
         <li><strong>Tombol ✕ Merah Clear di Sudut Kanan Bawah Tiap Input:</strong> Fungsi <code>initClearableFields()</code> otomatis membungkus setiap <code>input[type="text"]</code> dan <code>textarea</code> dengan tombol <code>.btn-clear-field</code> (<code>✕</code> merah) di pojok kanan bawah untuk mengosongkan isi kolom dengan satu klik sekaligus memperbarui output prompt dan tinggi textarea.</li>
         <li><strong>Kotak SOP Mitigasi Kisi-Kisi Global (<code>#sopMitigasiBox</code>):</strong> Di dalam kartu pertama (<code>#sec-ringkasan</code>), ditambahkan panel <code>&lt;details open&gt;</code> yang dapat dibuka-tutup berisi 5 langkah SOP mitigasi saat sekolah hanya memberikan info materi global (seperti daftar bab/halaman LKS di grup WA), agar pengguna tidak lupa mengunggah materi grup anak, menjabarkan judul bab, membagi sebaran nomor, memberi catatan pakem daerah/bahasa, dan menguji sampel soal awal.</li>
         <li><strong>Tombol Pintas <code>⚡ Mode Static Engine (Hemat Token)</code> (<code>#btnTopQuickStaticEngine</code>):</strong> Ditempatkan di samping tombol cetak A4 pada kartu ringkasan atas agar guru dapat langsung mengaktifkan arsitektur Static Engine dalam 1 klik, mengisi URL CSS/JS GitHub Pages otomatis, dan langsung melompat ke panel pengaturannya di Blok 5.</li>
+        <li><strong>Gerbang Password Tanpa Input Username (<code>#authGateOverlay</code> &amp; <code>#btnLockBuilderPage</code>):</strong> Mengunci tampilan builder (<code>body.is-auth-locked</code>) dengan form 1 field password saja (tanpa username) dan tombol intip password (<code>#btnToggleAuthPassword</code>). Token sesi <code>Authorization: Bearer</code> hanya disimpan di memori JS (tidak di <code>localStorage</code>/<code>sessionStorage</code>) dan dapat dikunci kembali kapan saja lewat tombol <code>🔒 Kunci</code> di bar atas, sementara rute <code>/engine/*</code> tetap terbuka agar file HTML kuis siswa dapat memuat <code>quiz-engine.css</code> dan <code>quiz-engine.js</code>.</li>
       </ul>
     </section>
 
@@ -580,7 +591,7 @@
             <li><strong>Cache-Busting saat Deploy ke GitHub:</strong> Saat mengunggah revisi baru <code>quiz-engine.css</code> atau <code>quiz-engine.js</code> ke folder <code>/assets/</code> di repo GitHub Pages, naikkan parameter versi (mis. dari <code>?v=1</code> ke <code>?v=2</code>) pada tombol <code>activateStaticEnginePreset()</code> di <code>index.html</code> agar browser siswa langsung memuat engine terbaru tanpa tertahan cache lama.</li>
           </ul>
         </li>
-        <li><strong>Deploy ke Cloudflare Pages (<code>npm run build</code> &rarr; <code>dist/</code>):</strong> Karena aplikasi frontend sepenuhnya statis, Cloudflare Pages dengan pengaturan standar <em>Build command: <code>npm run build</code></em> dan <em>Build output directory: <code>dist</code></em> akan memanggil <code>build.mjs</code> untuk memvalidasi sintaks seluruh skrip dan menyalin aset frontend bersih ke <code>dist/</code> (tanpa menyertakan <code>server.js</code> maupun <code>node_modules/</code>). Bila menambah file/folder publik baru di root repo, pastikan ikut didaftarkan di <code>STATIC_FILES</code> atau <code>STATIC_DIRS</code> pada <code>build.mjs</code>.</li>
+        <li><strong>Deploy ke Cloudflare Pages (<code>npm run build</code> &rarr; <code>dist/</code>) &amp; Pengaturan Password <code>APP_ACCESS_PASSWORD</code>:</strong> Karena aplikasi frontend sepenuhnya statis, Cloudflare Pages dengan pengaturan standar <em>Build command: <code>npm run build</code></em> dan <em>Build output directory: <code>dist</code></em> akan memanggil <code>build.mjs</code> untuk memvalidasi sintaks seluruh skrip dan menyalin aset frontend bersih ke <code>dist/</code> (tanpa menyertakan <code>server.js</code> maupun <code>node_modules/</code>). Bila menambah file/folder publik baru di root repo, pastikan ikut didaftarkan di <code>STATIC_FILES</code> atau <code>STATIC_DIRS</code> pada <code>build.mjs</code>. Untuk mengaktifkan form password di Cloudflare Pages, tambahkan variabel rahasia <code>APP_ACCESS_PASSWORD</code> pada menu <em>Settings &rarr; Variables and Secrets</em> lalu redeploy; pada Node server lokal/AI Studio, password dapat disetel lewat <code>APP_ACCESS_PASSWORD</code> di Secrets/environment atau dibuat langsung satu kali melalui form setup awal di browser (tersimpan sebagai hash <code>scrypt</code> di <code>.pb-admin-auth.json</code> yang di-gitignore).</li>
       </ol>
     </section>
 

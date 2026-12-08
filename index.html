@@ -1878,10 +1878,217 @@
         min-height: 0 !important;
         max-height: none !important;
       }
+
+      body.is-auth-locked .sticky-header,
+      body.is-auth-locked .main-container,
+      .auth-gate-overlay {
+        display: none !important;
+      }
+    }
+
+    /* Password Access Gate (Tanpa Username Input) */
+    body.is-auth-locked {
+      overflow: hidden;
+    }
+
+    body.is-auth-locked .sticky-header,
+    body.is-auth-locked .main-container {
+      display: none !important;
+    }
+
+    .auth-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1324 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-gate-overlay[hidden] {
+      display: none !important;
+    }
+
+    .auth-gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 24px 48px rgba(2, 6, 23, 0.5);
+      padding: 26px 24px;
+    }
+
+    .auth-gate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #facc15;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+    }
+
+    .auth-gate-title {
+      margin: 0 0 6px;
+      font-size: 21px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .auth-gate-sub {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #475569;
+    }
+
+    .auth-gate-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .auth-pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .auth-pass-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 48px 10px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .auth-pass-input:focus {
+      background: #ffffff;
+      border-color: #2563eb;
+    }
+
+    .auth-toggle-eye {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-width: 36px;
+      min-height: 36px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-toggle-eye:hover {
+      background: #f1f5f9;
+    }
+
+    .auth-gate-msg {
+      min-height: 20px;
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #dc2626;
+      line-height: 1.45;
+    }
+
+    .auth-gate-msg.is-info {
+      color: #1d4ed8;
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 10px;
+      background: #0d8a55;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .auth-submit-btn:hover:not(:disabled) {
+      background: #0a6e43;
+    }
+
+    .auth-submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .auth-gate-footnote {
+      margin: 12px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #64748b;
     }
   </style>
 </head>
-<body>
+<body class="is-auth-locked">
+
+  <!-- Gerbang Password Akses Halaman (Tanpa Input Username) -->
+  <div class="auth-gate-overlay" id="authGateOverlay" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+    <div class="auth-gate-card">
+      <div class="auth-gate-badge">🔒 AKSES TERBATAS • Pak @proyek</div>
+      <h2 class="auth-gate-title" id="authGateTitle">Masukkan Password Halaman</h2>
+      <p class="auth-gate-sub" id="authGateSubtitle">Memeriksa status keamanan server...</p>
+
+      <form id="authGateForm" autocomplete="off">
+        <label class="auth-gate-label" for="authPasswordInput" id="authPasswordLabel">Password Akses</label>
+        <div class="auth-pass-wrap">
+          <input
+            type="password"
+            id="authPasswordInput"
+            class="auth-pass-input"
+            placeholder="Masukkan password..."
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="auth-toggle-eye"
+            id="btnToggleAuthPassword"
+            aria-label="Tampilkan atau sembunyikan password"
+            title="Tampilkan / sembunyikan password"
+          >👁</button>
+        </div>
+        <p class="auth-gate-msg" id="authGateMessage" role="alert"></p>
+        <button type="submit" class="auth-submit-btn" id="btnAuthSubmit">Buka Halaman</button>
+      </form>
+
+      <p class="auth-gate-footnote" id="authGateFootnote">
+        Halaman ini hanya memerlukan password akses (tanpa username).
+      </p>
+    </div>
+  </div>
 
   <!-- Header Utama -->
   <header class="sticky-header" id="mainStickyHeader">
@@ -1926,6 +2133,7 @@
             <button type="button" class="a11y-btn is-scale-readout" id="btnBuilderFontReset" title="Kembalikan ukuran huruf normal (100%)">100%</button>
             <button type="button" class="a11y-btn" id="btnBuilderFontUp" title="Perbesar ukuran huruf tampilan agar lebih jelas">A+</button>
           </div>
+          <button type="button" class="a11y-btn" id="btnLockBuilderPage" title="Kunci kembali halaman dengan form password">🔒 Kunci</button>
         </div>
       </div>
     </div>
@@ -6350,12 +6558,221 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
         updateActiveHeaderBlock();
       }, { passive: true });
 
+      // Gerbang Password Akses Halaman (Tanpa Input Username • Token Hanya di Memori JS)
+      let authBearerToken = "";
+      let authGateMode = "login"; // "login" | "setup" | "unconfigured"
+
+      function setBodyAuthLocked(locked) {
+        const overlay = document.getElementById("authGateOverlay");
+        const headerEl = document.getElementById("mainStickyHeader");
+        const mainEl = document.querySelector(".main-container");
+        if (locked) {
+          document.body.classList.add("is-auth-locked");
+          if (headerEl) headerEl.setAttribute("aria-hidden", "true");
+          if (mainEl) mainEl.setAttribute("aria-hidden", "true");
+          if (overlay) overlay.hidden = false;
+        } else {
+          document.body.classList.remove("is-auth-locked");
+          if (headerEl) headerEl.removeAttribute("aria-hidden");
+          if (mainEl) mainEl.removeAttribute("aria-hidden");
+          if (overlay) overlay.hidden = true;
+          syncHeaderHeightVar();
+          autoResizeAllTextareas();
+          updateActiveHeaderBlock();
+        }
+      }
+
+      function renderAuthGateState(statusData) {
+        const titleEl = document.getElementById("authGateTitle");
+        const subEl = document.getElementById("authGateSubtitle");
+        const labelEl = document.getElementById("authPasswordLabel");
+        const inputEl = document.getElementById("authPasswordInput");
+        const submitBtn = document.getElementById("btnAuthSubmit");
+        const msgEl = document.getElementById("authGateMessage");
+        const footEl = document.getElementById("authGateFootnote");
+        if (!titleEl || !subEl || !inputEl || !submitBtn) return;
+
+        if (statusData && statusData.authenticated) {
+          if (msgEl) msgEl.textContent = "";
+          setBodyAuthLocked(false);
+          return;
+        }
+
+        setBodyAuthLocked(true);
+
+        if (statusData && statusData.configured) {
+          authGateMode = "login";
+          titleEl.textContent = "Masukkan Password Halaman";
+          subEl.textContent = "Halaman Prompt Builder ini dilindungi password untuk mencegah akses dari orang iseng.";
+          if (labelEl) labelEl.textContent = "Password Akses";
+          inputEl.placeholder = "Masukkan password...";
+          inputEl.autocomplete = "current-password";
+          inputEl.disabled = false;
+          submitBtn.textContent = "Buka Halaman";
+          submitBtn.disabled = false;
+          if (footEl) {
+            footEl.textContent = "Cukup masukkan password akses (tanpa username).";
+          }
+          setTimeout(() => inputEl.focus(), 40);
+          return;
+        }
+
+        if (statusData && statusData.setupAllowed) {
+          authGateMode = "setup";
+          titleEl.textContent = "Buat Password Akses Pertama Kali";
+          subEl.textContent = "Password server belum disetel. Buat password (min. 4 karakter) untuk mengunci halaman ini secara permanen di server.";
+          if (labelEl) labelEl.textContent = "Password Baru";
+          inputEl.placeholder = "Buat password baru (min. 4 karakter)...";
+          inputEl.autocomplete = "new-password";
+          inputEl.disabled = false;
+          submitBtn.textContent = "Simpan Password & Buka Halaman";
+          submitBtn.disabled = false;
+          if (footEl) {
+            footEl.textContent = "Admin juga dapat menyetel APP_ACCESS_PASSWORD di Environment / Secrets server kapan saja.";
+          }
+          setTimeout(() => inputEl.focus(), 40);
+          return;
+        }
+
+        authGateMode = "unconfigured";
+        titleEl.textContent = "Password Server Belum Dikonfigurasi";
+        subEl.textContent = "Untuk melindungi halaman di hosting statis/Cloudflare Pages, setel variabel APP_ACCESS_PASSWORD pada Settings -> Variables and Secrets lalu redeploy.";
+        inputEl.disabled = true;
+        submitBtn.textContent = "Menunggu Konfigurasi APP_ACCESS_PASSWORD";
+        submitBtn.disabled = true;
+        if (msgEl) {
+          msgEl.className = "auth-gate-msg is-info";
+          msgEl.textContent = "Akses dikunci otomatis sampai APP_ACCESS_PASSWORD tersedia di server.";
+        }
+      }
+
+      async function initAuthGate() {
+        const form = document.getElementById("authGateForm");
+        const inputEl = document.getElementById("authPasswordInput");
+        const eyeBtn = document.getElementById("btnToggleAuthPassword");
+        const msgEl = document.getElementById("authGateMessage");
+        const submitBtn = document.getElementById("btnAuthSubmit");
+        const lockBtn = document.getElementById("btnLockBuilderPage");
+
+        if (eyeBtn && inputEl) {
+          eyeBtn.addEventListener("click", () => {
+            const isHidden = inputEl.type === "password";
+            inputEl.type = isHidden ? "text" : "password";
+            eyeBtn.textContent = isHidden ? "🙈" : "👁";
+            inputEl.focus();
+          });
+        }
+
+        if (lockBtn) {
+          lockBtn.addEventListener("click", async () => {
+            const tokenToRevoke = authBearerToken;
+            authBearerToken = "";
+            if (inputEl) {
+              inputEl.value = "";
+              inputEl.type = "password";
+            }
+            if (eyeBtn) eyeBtn.textContent = "👁";
+            if (msgEl) {
+              msgEl.className = "auth-gate-msg is-info";
+              msgEl.textContent = "Halaman dikunci kembali.";
+            }
+            try {
+              if (tokenToRevoke) {
+                await fetch("/api/auth/logout", {
+                  method: "POST",
+                  headers: { Authorization: `Bearer ${tokenToRevoke}` }
+                });
+              }
+            } catch (e) {}
+            try {
+              const res = await fetch("/api/auth/status", { cache: "no-store" });
+              if (res.ok) {
+                const status = await res.json();
+                renderAuthGateState(status);
+                return;
+              }
+            } catch (e) {}
+            renderAuthGateState({ configured: true, setupAllowed: false, authenticated: false });
+          });
+        }
+
+        if (form && inputEl && submitBtn) {
+          form.addEventListener("submit", async (ev) => {
+            ev.preventDefault();
+            if (authGateMode === "unconfigured") return;
+            const passwordVal = inputEl.value;
+            if (!passwordVal) {
+              if (msgEl) {
+                msgEl.className = "auth-gate-msg";
+                msgEl.textContent = "Masukkan password terlebih dahulu.";
+              }
+              inputEl.focus();
+              return;
+            }
+            if (msgEl) {
+              msgEl.className = "auth-gate-msg";
+              msgEl.textContent = "";
+            }
+            submitBtn.disabled = true;
+            const endpoint = authGateMode === "setup" ? "/api/auth/setup" : "/api/auth/login";
+            try {
+              const res = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: passwordVal })
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok || !data.ok || !data.token) {
+                if (msgEl) {
+                  msgEl.className = "auth-gate-msg";
+                  msgEl.textContent = data.error || "Password tidak valid.";
+                }
+                if (res.status === 409) {
+                  const sRes = await fetch("/api/auth/status", { cache: "no-store" }).catch(() => null);
+                  if (sRes && sRes.ok) {
+                    renderAuthGateState(await sRes.json());
+                  }
+                }
+                inputEl.select();
+                return;
+              }
+              authBearerToken = data.token;
+              inputEl.value = "";
+              setBodyAuthLocked(false);
+            } catch (err) {
+              if (msgEl) {
+                msgEl.className = "auth-gate-msg";
+                msgEl.textContent = "Gagal menghubungi server verifikasi password.";
+              }
+            } finally {
+              if (authGateMode !== "unconfigured") {
+                submitBtn.disabled = false;
+              }
+            }
+          });
+        }
+
+        try {
+          const headers = authBearerToken ? { Authorization: `Bearer ${authBearerToken}` } : {};
+          const res = await fetch("/api/auth/status", { headers, cache: "no-store" });
+          if (!res.ok) {
+            renderAuthGateState({ configured: false, setupAllowed: false, authenticated: false });
+            return;
+          }
+          const status = await res.json();
+          renderAuthGateState(status);
+        } catch (err) {
+          renderAuthGateState({ configured: false, setupAllowed: false, authenticated: false });
+        }
+      }
+
       // Inisialisasi awal
       initClearableFields();
       restoreFormStateFromStorage();
       syncHeaderHeightVar();
       updatePromptOutput();
       isRestoringFormState = false;
+      initAuthGate();
     })();
   </script>
 </body>
