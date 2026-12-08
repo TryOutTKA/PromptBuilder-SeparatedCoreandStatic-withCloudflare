@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dokumentasi Developer — Prompt Builder Soal Online Interaktif</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-header: #0f172a;
+      --bg-code: #0f172a;
+      --bg-soft: #f1f5f9;
+      --bg-callout: #eff6ff;
+      --bg-warn: #fffbeb;
+      --border-card: #cbd5e1;
+      --border-blue: #2563eb;
+      --border-warn: #d97706;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --accent-blue: #1d4ed8;
+      --accent-green: #0d8a55;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+    }
+
+    header.doc-header {
+      background-color: var(--bg-header);
+      color: #ffffff;
+      padding: 22px 24px;
+      border-bottom: 4px solid #facc15;
+    }
+
+    .header-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: #facc15;
+      color: #111827;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .doc-header h1 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.3;
+    }
+
+    .doc-header p {
+      margin: 4px 0 0;
+      font-size: 14.5px;
+      color: #cbd5e1;
+    }
+
+    .btn-back-app {
+      display: inline-block;
+      background-color: var(--accent-green);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-back-app:hover {
+      background-color: #0a6e43;
+    }
+
+    main.container {
+      max-width: 1040px;
+      margin: 24px auto 64px;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    nav.toc-card,
+    section.doc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .toc-title {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px 16px;
+      margin: 0;
+      padding-left: 18px;
+      font-size: 15px;
+    }
+
+    .toc-grid a {
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .toc-grid a:hover {
+      text-decoration: underline;
+    }
+
+    h2.sec-title {
+      margin: 0 0 12px;
+      font-size: 20px;
+      color: #0f172a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    h3.sub-title {
+      margin: 18px 0 8px;
+      font-size: 16.5px;
+      color: #0f172a;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul, ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 14px;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    pre.code-block {
+      background: var(--bg-code);
+      color: #f8fafc;
+      padding: 15px 18px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.8px;
+      line-height: 1.55;
+      margin: 10px 0 16px;
+    }
+
+    .callout {
+      background: var(--bg-callout);
+      border-left: 4px solid var(--border-blue);
+      padding: 13px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+    }
+
+    .callout-warn {
+      background: var(--bg-warn);
+      border-left: 4px solid var(--border-warn);
+      padding: 13px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.8px;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-soft);
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .pill {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    @media (max-width: 640px) {
+      nav.toc-card,
+      section.doc-card {
+        padding: 16px;
+      }
+      .doc-header h1 {
+        font-size: 19px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="doc-header">
+    <div class="header-wrap">
+      <div>
+        <span class="badge">HANDOVER &amp; ARSITEKTUR • Pak @proyek</span>
+        <h1>Dokumentasi Teknis: Prompt Builder Soal Online Interaktif</h1>
+        <p>Catatan perubahan, maksud desain, alur logika kode, dan panduan pengembangan lanjutan</p>
+      </div>
+      <a class="btn-back-app" href="/index.html">← Buka Prompt Builder</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <nav class="toc-card">
+      <div class="toc-title">Daftar Isi Dokumentasi</div>
+      <ol class="toc-grid">
+        <li><a href="#tujuan">1. Tujuan &amp; Konsep Inti Aplikasi</a></li>
+        <li><a href="#struktur-file">2. Struktur File &amp; Runtime Server</a></li>
+        <li><a href="#keputusan-ui">3. Keputusan Desain UI Builder</a></li>
+        <li><a href="#bedah-blok">4. Logika Detail Blok 1 s.d. Blok 6</a></li>
+        <li><a href="#alur-js">5. Alur JavaScript &amp; Sinkronisasi</a></li>
+        <li><a href="#gotcha">6. Catatan Penting &amp; Pencegahan Bug</a></li>
+        <li><a href="#panduan-lanjut">7. Panduan Developer Selanjutnya</a></li>
+      </ol>
+    </nav>
+
+    <!-- 1. Tujuan & Konsep Inti -->
+    <section class="doc-card" id="tujuan">
+      <h2 class="sec-title">1. Tujuan &amp; Konsep Inti Aplikasi</h2>
+      <p>
+        Aplikasi web ini adalah <strong>Prompt Builder</strong> (generator prompt terstruktur) untuk membantu guru menyusun perintah/prompt berkualitas tinggi yang siap disalin ke <strong>Gemini AI</strong> bersama unggahan file materi, kisi-kisi sekolah, dan contoh soal (jika ada).
+      </p>
+      <div class="callout">
+        <strong>Prinsip Pemisahan Paling Penting:</strong><br />
+        Aplikasi di <code>index.html</code> <strong>bukan</strong> aplikasi kuis siswa itu sendiri, melainkan <em>alat pembuat prompt</em>. Fitur ujian siswa seperti <code>Konfigurasi: 6 / 6</code>, <code>Peta (1–50)</code>, <code>Selesai &amp; Koreksi Semua</code>, dan countdown timer <code>WAKTU</code> sengaja <strong>tidak</strong> dijalankan di Prompt Builder, melainkan hanya ditulis sebagai spesifikasi teks prompt (Blok 4 &amp; Blok 5) agar Gemini AI membangun fitur tersebut pada <em>file HTML hasil output</em>.
+      </div>
+      <p>
+        Target akhir dari prompt yang dihasilkan secara default adalah <strong>1 file HTML mandiri (HTML + CSS + JS tertanam)</strong> yang langsung dapat di-upload ke <strong>GitHub Pages</strong> untuk dikerjakan siswa dari HP maupun desktop, dengan opsi masa depan untuk arsitektur portal multi-pelajaran memakai CSS terpusat.
+      </p>
+    </section>
+
+    <!-- 2. Struktur File & Runtime -->
+    <section class="doc-card" id="struktur-file">
+      <h2 class="sec-title">2. Struktur File &amp; Runtime Server</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Peran</th>
+              <th>Catatan Teknis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>index.html</code></td>
+              <td>Aplikasi utama Prompt Builder</td>
+              <td>Vanilla HTML5 + CSS3 inline + Vanilla JS (IIFE) tanpa framework/bundler agar ringan, mudah diaudit, dan bebas dependensi frontend.</td>
+            </tr>
+            <tr>
+              <td><code>server.js</code></td>
+              <td>Server statis Node.js (Express)</td>
+              <td>Dimigrasi agar dapat berjalan di lingkungan port <code>3000</code> (<code>0.0.0.0:3000</code>). Menggunakan <code>app.use(express.static(__dirname))</code> dan middleware fallback <code>app.use((req, res) =&gt; res.sendFile(...))</code> (bukan <code>app.get('*')</code> agar aman di Express v4/v5).</td>
+            </tr>
+            <tr>
+              <td><code>package.json</code></td>
+              <td>Manifes Node.js &amp; skrip</td>
+              <td><code>"type": "module"</code>, dependensi tunggal <code>express</code>. Skrip <code>build</code> dan <code>lint</code> menjalankan <code>node --check server.js</code>.</td>
+            </tr>
+            <tr>
+              <td><code>doku.html</code></td>
+              <td>Dokumentasi handover ini</td>
+              <td>Dapat diakses langsung via browser pada rute <code>/doku.html</code> karena disajikan oleh <code>express.static</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Keputusan Desain UI -->
+    <section class="doc-card" id="keputusan-ui">
+      <h2 class="sec-title">3. Keputusan Desain UI Builder</h2>
+      <p>Berikut alasan di balik penyesuaian tampilan Prompt Builder yang telah dilakukan:</p>
+      <ul>
+        <li><strong>Header &amp; Identitas Generik Multi-Mapel:</strong> Badge kuning kiri atas (<code>#headerBadge</code>) diubah menjadi <code>Pak @proyek</code>. Judul utama menggunakan <code>PROMPT BUILDER - KOMBINASI SPEK SOAL ONLINE INTERAKTIF</code> tanpa duplikasi di dalam kartu putih, dan baris spesifik <em>Bahasa Indonesia • Kelas 8...</em> pada kartu ringkasan dihapus serta diganti kalimat generik <code>untuk ASAS / ULHAR / TKA / TRY OUT Mata Pelajaran.</code> agar builder dipakai lintas mata pelajaran.</li>
+        <li><strong>Tanpa Widget Ujian di Builder:</strong> Widget <code>Konfigurasi: X / 6</code>, tombol <code>Peta</code>, tombol <code>Selesai &amp; Buat Prompt</code>, serta live countdown timer builder dihapus karena sempat membingungkan antara kontrol builder dan kontrol hasil kuis.</li>
+        <li><strong>Navigasi Cepat Antarblok, Header Shortcut &amp; Preview:</strong> Di dalam sticky header tersedia bar shortcut langsung ke <code>1. Identitas</code> s.d. <code>6. Hasil Prompt</code> (<code>.header-block-nav</code>) lengkap dengan tooltip ringkasan isi tiap blok, penanda blok aktif saat scroll (<code>updateActiveHeaderBlock()</code>), serta offset scroll dinamis (<code>scrollToSection()</code>) agar judul blok tidak tertutup header. Selain itu, di samping setiap tombol <code>Cek Kelengkapan Blok X</code> tersedia tombol hijau <code>PROMPT</code> (<code>[data-jump-prompt]</code>) dan tombol panah ke atas sederhana <code>↑</code> (<code>#btnBackToTop</code>) di bawah preview prompt.</li>
+        <li><strong>Aksesibilitas Mata Guru di Header Builder (<code>.header-a11y-bar</code>):</strong> Tersedia pemilih tema kontras khusus UI builder (<code>#selBuilderTheme</code>: <em>Standar</em>, <em>Hampir High Contrast Kertas Hangat</em>, <em>High Contrast Terang Putih-Hitam</em>, dan <em>High Contrast Gelap Hitam-Kuning</em>) serta pengatur skala huruf global berbasis CSS variable <code>--fs-scale</code> (<code>#btnBuilderFontDown</code>, <code>#btnBuilderFontReset</code>, <code>#btnBuilderFontUp</code> dari <code>90%</code> s.d. <code>160%</code>). Pilihan otomatis tersimpan di <code>localStorage</code> (<code>pb_builder_theme</code> &amp; <code>pb_builder_font_scale</code>) dan sengaja tidak di-reset oleh <code>#btnResetAllForm</code>.</li>
+        <li><strong>Semua Isian Teks Panjang Berbentuk <code>&lt;textarea&gt;</code> Auto-Resize:</strong> Field dengan kalimat panjang (<code>inpRole</code>, <code>inpKurikulum</code>, <code>inpBentukSoal</code>, <code>inpHeadingStandar</code>, <code>inpMenuStandar</code>, <code>inpTimerStandar</code>, <code>inpLayoutAkses</code>, <code>inpAturanSimbol</code>, selain <code>inpKisiKisi</code>, <code>inpCatatanRujukan</code>, dan <code>inpGambarIlustrasi</code>) memakai <code>&lt;textarea&gt;</code> dengan fungsi <code>autoResizeAllTextareas()</code> agar seluruh teks langsung terlihat ke bawah tanpa perlu scroll horizontal ke kanan meskipun huruf diperbesar hingga 160%.</li>
+        <li><strong>Opsi Layout Layar Lebar 2 Kolom (<code>#selBuilderLayout</code>, <code>&gt;= 1024px</code>) &amp; CSS Mobile-First:</strong> CSS builder ditulis dengan pendekatan <em>Mobile-First</em> (aturan dasar layar kecil <code>&lt;= 640px</code> terlebih dahulu, lalu <code>@media (min-width: 641px)</code> untuk Tablet dan <code>@media (min-width: 1024px)</code> untuk Desktop). Pada layar desktop <code>&gt;= 1024px</code>, mode <code>1 Kolom</code> memakai kontainer lega <code>max-width: 1240px</code>, sedangkan mode <code>2 Kolom (70% | 30%)</code> menempatkan kolom kanan <code>#sec-6.prompt-preview-col</code> secara <code>position: fixed</code> dari <code>top: 0</code> hingga dasar layar (<code>100vh</code>) agar wadah <code>#promptOutputBox</code> fleksibel mengikuti tinggi layar maupun skala zoom huruf (tersimpan di <code>pb_builder_layout</code>).</li>
+        <li><strong>Tombol ✕ Merah Clear di Sudut Kanan Bawah Tiap Input:</strong> Fungsi <code>initClearableFields()</code> otomatis membungkus setiap <code>input[type="text"]</code> dan <code>textarea</code> dengan tombol <code>.btn-clear-field</code> (<code>✕</code> merah) di pojok kanan bawah untuk mengosongkan isi kolom dengan satu klik sekaligus memperbarui output prompt dan tinggi textarea.</li>
+        <li><strong>Kotak SOP Mitigasi Kisi-Kisi Global (<code>#sopMitigasiBox</code>):</strong> Di dalam kartu pertama (<code>#sec-ringkasan</code>), ditambahkan panel <code>&lt;details open&gt;</code> yang dapat dibuka-tutup berisi 5 langkah SOP mitigasi saat sekolah hanya memberikan info materi global (seperti daftar bab/halaman LKS di grup WA), agar pengguna tidak lupa mengunggah materi grup anak, menjabarkan judul bab, membagi sebaran nomor, memberi catatan pakem daerah/bahasa, dan menguji sampel soal awal.</li>
+      </ul>
+    </section>
+
+    <!-- 4. Bedah Logika Blok 1-6 -->
+    <section class="doc-card" id="bedah-blok">
+      <h2 class="sec-title">4. Logika Detail Blok 1 s.d. Blok 6</h2>
+
+      <h3 class="sub-title"><span class="pill">Blok 1</span> Identitas &amp; Parameter Asesmen (<code>#sec-1</code>)</h3>
+      <ul>
+        <li>Menambahkan field <code>#inpPeruntukan</code> (default <code>ASAS</code>) beserta chip preset cepat: <code>TES</code>, <code>ASAS</code>, <code>ULHAR</code>, <code>TKA</code>, dan <code>TRY OUT</code> via atribut <code>data-preset-peruntukan</code>.</li>
+        <li>Field <code>#inpTahun</code> dan <code>#inpKurikulum</code> dikosongkan secara default (memakai placeholder contoh saja) agar tidak memaksakan label semester/kurikulum tertentu apabila tidak diisi guru.</li>
+        <li>Preset mapel (<code>data-preset-mapel</code>) mengisi 3 field sekaligus (<code>inpMapel|inpKelas|inpKurikulum</code>), termasuk preset cepat jenjang <strong>SD Kelas 3</strong>, <strong>SMP Kelas 8</strong>, dan <strong>SMA Kelas 10</strong>. Nilai <code>#inpMapel</code> dan <code>#inpKelas</code> otomatis dipakai di <code>buildPromptText()</code> untuk menghasilkan instruksi penyesuaian gaya bahasa &amp; tingkat kognitif soal, opsi jawaban, dan pembahasan (SD konkret &amp; analogi sederhana, SMP sebab-akibat &amp; istilah dasar, SMA analitis &amp; istilah ilmiah).</li>
+        <li><strong>Pemilih Mode Peruntukan &amp; Mekanisme Pengerjaan Soal (<code>#modePengerjaanPanel</code>):</strong> Menyediakan dropdown <code>#selModePeruntukanSoal</code> dengan 2 mode (diatur tampilannya via <code>syncModePeruntukanUI()</code> dan tervalidasi di Blok 1):
+          <ul style="margin: 4px 0 4px 18px;">
+            <li><strong>Mode <code>latihan</code> (default — Soal untuk latihan sebelum ujian):</strong> Tampilan default menampilkan semua soal dalam 1 layar vertikal, <strong>tanpa pengacakan</strong> urutan soal maupun opsi jawaban, serta tetap wajib menyediakan tombol toggle di bar atas untuk beralih ke mode 1 soal per layar dengan navigasi panah kiri/kanan (<code>◀</code> / <code>▶</code> &amp; keyboard <code>ArrowLeft</code>/<code>ArrowRight</code>) dan timer fleksibel (<code>Jeda</code> / <code>Off</code>).</li>
+            <li><strong>Mode <code>real_exam</code> (Soal untuk simulasi real ujian):</strong> Menginstruksikan timer berjalan terus tanpa tombol <code>Jeda</code> maupun <code>Off</code>, tampilan default <strong>1 layar hanya 1 soal</strong>, pengacakan acak urutan soal sekaligus urutan opsi (<code>PG</code>, <code>PGK</code>, <code>B-S</code>, <code>Menjodohkan</code>) setiap kali halaman dibuka agar siswa tidak mencontek, menonaktifkan tombol <code>CEK</code> per soal &amp; tautan Google <code>G</code> selama ujian berlangsung, <strong>menonaktifkan seluruh mekanisme tautan dan klik ke Shopee (dianggap <code>afclick == 1</code> permanen via <code>effectiveShopeeUrl = ""</code>)</strong> agar peserta ujian tidak terganggu, dialog konfirmasi in-page saat menekan tombol Selesai/Submit, serta banner/modal peringatan waktu non-blocking saat sisa waktu <strong>15, 10, 5, dan 2 menit</strong> hingga waktu habis (<code>"Waktu pengerjaan habis"</code> dan seluruh input dikunci).</li>
+            <li><strong>Pengaturan Hasil Pasca-Submit Mode Real Ujian (<code>#realExamConfigBox</code>):</strong> Dropdown <code>#selHasilRealExam</code> menyediakan 3 pilihan: (2) <em>Langsung Tampilkan Nilai &amp; Pembahasan</em> (default), (1) <em>Sembunyikan Nilai &amp; Tampilkan Info Pengumuman Resmi</em>, dan (3) <em>Hasil/Skor + Pengumuman</em> (<code>score_and_announcement</code>, gabungan ringkasan nilai/rekap pengerjaan/pembahasan beserta kartu blok pengumuman terstruktur yang tetap mobile-first &amp; responsif). Memilih opsi (1) atau (3) membuka kolom <code>#inpPengumumanRealExam</code> (<code>#realExamAnnouncementGroup</code>) lengkap dengan preset <code>#btnPresetAnnouncementHtmlTemplate</code>; kolom ini menerima teks biasa maupun <strong>kode HTML, CSS (<code>&lt;style&gt;</code>), dan JS (<code>&lt;script&gt;</code>)</strong> secara langsung (misalnya tautan website pengumuman hasil resmi &amp; tautan download sertifikat hasil tes), serta prompt mewajibkan eksekusi tag skrip lewat <code>document.createElement("script")</code> dan membiarkan tautan tetap aktif pasca-submit.</li>
+            <li><strong>Form Identitas Peserta Baku Anti-Variasi Siap SQLite (<code>#chkRealExamIdentityForm</code> &amp; <code>#selRealExamKategoriPeserta</code>):</strong> Mewajibkan wrapper <code>&lt;form id="exam_identity_form"&gt;</code> + tombol submit <code>#exam_submit_identity</code> sebelum ujian dimulai dengan aturan <strong>anti-variasi ketat</strong> (AI dilarang mengubah <code>name</code>/<code>id</code>, menambah field ekstra, mengurangi field, atau mengacak urutan), lengkap dengan normalisasi No. HP via <code>normalizePhoneForSqlite()</code> ke tipe string <strong>SQLite <code>TEXT</code></strong>:
+              <ul style="margin: 4px 0 4px 18px;">
+                <li><code>education</code> (default — tepat <strong>5 field berurutan</strong>): <code>hp</code> (<code>#exam_hp</code>, string <code>08xxx</code>/<code>628xxx</code> bebas spasi/strip), <code>nama_peserta</code> (<code>#exam_nama_peserta</code>), <code>jenjang</code> (<code>#exam_jenjang</code>: SD/SMP/SMA/SMK/Kuliah), <code>institusi</code> (<code>#exam_institusi</code>, label tampilan boleh menyesuaikan <em>Nama Kampus</em> bila Kuliah), dan <code>kelas</code> (<code>#exam_kelas</code>).</li>
+                <li><code>non_education</code> (tepat <strong>6 field berurutan</strong>): <code>hp</code> (<code>#exam_hp</code>), <code>nama_peserta</code> (<code>#exam_nama_peserta</code>), <code>instansi</code> (<code>#exam_instansi</code>), <code>jabatan</code> (<code>#exam_jabatan</code>), <code>pendidikan</code> (<code>#exam_pendidikan</code>), dan <code>alamat</code> (<code>#exam_alamat</code>).</li>
+                <li>Seluruh data disimpan ke objek <code>EXAM_PARTICIPANT_PAYLOAD</code> (properti 1-lawan-1 sesuai atribut <code>name</code> di atas bertipe <code>TEXT</code>), disertai <code>buildSqliteSubmissionPayload()</code> dan referensi skema <code>CREATE TABLE IF NOT EXISTS exam_submissions</code> (termasuk migrasi otomatis nilai lama <code>edukasi</code>/<code>non_edukasi</code> di <code>restoreFormStateFromStorage()</code>).</li>
+              </ul>
+            </li>
+            <li><strong>Penguncian Tombol Ketat 3 Tahap (<code>#chkRealExamStrictLock</code>, aktif default):</strong> Menginstruksikan state machine <code>examStage</code> (<code>1 | 2 | 3</code>) lewat <code>applyExamButtonLocks()</code> dengan tetap menjaga konsistensi <code>name</code> dan <code>id</code> elemen: (<strong>Tahap 1</strong>) sebelum klik <code>#exam_submit_identity</code>, SEMUA tombol/kontrol di luar input <code>#exam_identity_form</code> &amp; <code>#exam_submit_identity</code> berstatus <code>disabled</code>; (<strong>Tahap 2</strong>) setelah identitas disubmit, hanya opsi jawaban soal pertama yang aktif (timer mulai berjalan saat klik opsi pertama); (<strong>Tahap 3</strong>) setelah opsi soal pertama dipilih, tombol navigasi, Peta, dan Selesai Ujian dibuka sementara tombol <code>CEK</code>, pembahasan, Reset, Jeda/Off, tema, A-/A/A+, ikon <code>G</code>, dan Shopee tetap terkunci <code>disabled</code>.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3 class="sub-title"><span class="pill">Blok 2</span> Pilihan Model Soal, Rentang Nomor &amp; Sub-Opsi (<code>#sec-2</code>)</h3>
+      <p>
+        Awalnya pilihan model soal memakai <em>radio button</em> (hanya bisa pilih 1) dengan kode internal lama <code>1A/1B/1C</code>. Kini checkbox memakai nama model deskriptif langsung tanpa kode internal maupun tag <code>Irisan</code>/<code>Khas</code> agar UI dan teks prompt lebih bersih:
+      </p>
+      <ul>
+        <li><strong>Checkbox Model Soal Utama (1, 2, atau 3 sekaligus):</strong> <code>#chkModelA</code> (Literasi Panjang 3–8 paragraf), <code>#chkModelB</code> (Literasi Singkat 1–2 paragraf), <code>#chkModelC</code> (Analitis HOTS C3–C5).</li>
+        <li><strong>Rentang / Target Nomor Soal per Model &amp; Kompresi Anti-Bentrok (<code>normalizeModelRangesForTotal()</code>):</strong> Input <code>inpRangeAStart/End</code>, <code>inpRangeBStart/End</code>, dan <code>inpRangeCStart/End</code>. Fungsi <code>syncMainModelRangeUI()</code> mengaktifkan/menonaktifkan input rentang sesuai status centang, dan <code>#btnAutoSplitRange</code> memanggil <code>autoSplitSelectedRanges()</code>. Selain itu, di dalam <code>buildPromptText()</code> fungsi <code>normalizeModelRangesForTotal(selectedMain, jumlahSoal)</code> otomatis mengompresi rentang model bawaan (mis. <code>1–50</code>, <code>16–35</code>, <code>36–50</code>) apabila lebih besar dari <code>jumlahSoal</code> (mis. <code>5</code> soal) agar seluruh deskripsi tetap berada dalam <code>1..N</code> dan selalu mewajibkan sinkronisasi label <code>0/N</code> serta <code>Peta (1–N)</code>.</li>
+        <li><strong>Sub-Opsi Fitur Pendukung:</strong> 7 checkbox (<code>subWacanaUnik</code>, <code>subVariasiKunci</code>, <code>subPembahasanLogis</code> yang mewajibkan penjelasan kunci benar sekaligus penjelasan satu per satu mengapa opsi bukan kunci tidak dapat diterima, <code>subLabelHots</code>, <code>subStimulusData</code>, <code>subUrlGambar</code>, <code>subSvgSimbol</code> yang menekankan prioritas karakter <strong>Unicode</strong> sebagai alternatif penulisan sintaks/simbol rumus selain izin inline SVG, tag HTML, dan diagram ASCII). Peta preset <code>SUB_OPTION_PRESETS</code> dipakai oleh <code>enableSignatureSubOptions()</code> (saat model baru dicentang) dan <code>applySubOptionPresetForSelected()</code> (tombol <code>#btnApplyDefaultSub</code>).</li>
+        <li><strong>Kontrol Jumlah Soal Ketat vs Ikut Kisi-Kisi (<code>#selJumlahSoalMode</code>):</strong> Mendampingi input <code>#inpJumlahSoal</code> dengan dua mode: <code>follow_kisi</code> (default — mengikuti jumlah butir soal yang tertulis di file kisi-kisi yang diunggah meski berbeda dari isian awal) dan <code>strict</code> (mengunci total butir soal harus tepat sejumlah <code>#inpJumlahSoal</code> saja, sehingga meski <code>#chkOverrideKisiKisi</code> aktif, total jumlah butir tetap terkunci ketat dan hanya format/indikator yang menyesuaikan kisi-kisi).</li>
+        <li><strong>Mode Generate Bertahap / Gelombang (Anti-Halusinasi 51–100+ Soal):</strong> Menggunakan <code>#selBatchMode</code>, <code>#inpBatchSize</code>, <code>#selBatchStep</code>, serta preset cepat (<code>50 Sekali Jadi</code>, <code>100 • 2 Gelombang 50+50</code>, <code>100 • 3 Gelombang 35+35+30</code>, <code>100 • 4 Gelombang 25/batch</code>). Fungsi <code>getBatchWaves()</code> dan <code>syncBatchOptionsUI()</code> menghitung gelombang otomatis. Gelombang 1 menghasilkan 1 file HTML lengkap beserta kerangka array <code>QUESTIONS</code> berisi nomor awal saja (selaras dengan nama array standar <code>QUESTIONS</code> di seluruh bagian prompt); Gelombang 2+ menggabungkan nomor selanjutnya ke file HTML Gelombang sebelumnya sehingga kotak timer <code>WAKTU</code> dan tombol <code>Peta (1–100)</code> tetap terpadu tanpa paginasi.</li>
+      </ul>
+
+      <h3 class="sub-title"><span class="pill">Blok 3</span> Bentuk Soal, Kisi-Kisi, Override &amp; Kepatuhan Wording (<code>#sec-3</code>)</h3>
+      <ul>
+        <li><strong>Bentuk Soal Wajib &amp; Ringkasan Kisi-Kisi:</strong> Default <code>#inpBentukSoal</code> disetel ke <code>PG (Pilihan Ganda), PGK (Pilihan Ganda Kompleks), Menjodohkan, Isian atau B-S (Benar-Salah) sesuai indikator kisi-kisi.</code>. Input panjang paragraf dihapus dari Blok 3 karena sudah ditangani Blok 2 agar tidak terjadi aturan ganda yang saling bertabrakan. Default <code>#inpKisiKisi</code> diubah menjadi: <code>Sesuai kisi-kisi soal yang diunggah. Boleh mengutip atau meniru wacana dari bank soal manapun atau pada sumber yang diunggah, serta menyesuaikan jenis soal persis dengan kriteria kisi-kisi jika ditentukan jenis dan format soal untuk setiap nomor.</code> (disertai migrasi otomatis <code>OLD_DEFAULT_KISI_KISI</code> di <code>restoreFormStateFromStorage()</code>).</li>
+        <li><strong>Panel Prioritas File Kisi-Kisi &amp; Rujukan (<code>#overridePanel</code>):</strong> Dibuat untuk mengatasi 3 masalah nyata saat guru mengunggah file kisi-kisi + contoh soal ke Gemini AI:
+          <ol>
+            <li><code>#chkOverrideKisiKisi</code> (aktif default): Menjadikan file kisi-kisi sebagai <em>Single Source of Truth</em>. Bila jumlah soal, rentang model soal, format soal, atau indikator materi di file berbeda dari form awal, Gemini wajib meng-override angka awal dan menyinkronkan label UI seperti tombol angka <code>0/[Total]</code> (tanpa kata <em>Terjawab</em>) dan tombol <code>Peta ([Awal]–[Akhir])</code> (mis. <code>Peta (46-50)</code>).</li>
+            <li><code>#chkStrictWordingIndikator</code> (aktif default): Mengunci pemetaan <strong>1-lawan-1</strong> (Soal No. X = Indikator No. X) dan melarang AI memparafrase istilah kunci dengan sinonim yang membingungkan siswa (misal mengubah <em>"ide pokok"</em> menjadi <em>"gagasan utama"</em>).</li>
+            <li><code>#chkAuditInternalKisiKisi</code> (aktif default): Mewajibkan audit internal butir demi butir untuk Soal Nomor 1 s.d. N (kecocokan kalimat/istilah terhadap indikator kisi-kisi, bentuk soal, jenis stimulus, dan kunci jawaban) sebelum menghasilkan HTML final tanpa mencetak log audit ke layar siswa.</li>
+            <li><code>#chkRujukanContohSoal</code> (aktif default) + <code>#inpCatatanRujukan</code>: Mengarahkan AI mempelajari gaya kalimat, bobot HOTS, dan struktur pengecoh dari file contoh soal yang ikut diunggah tanpa menyalin mentah.</li>
+            <li><code>#chkModeMatematika</code> (nonaktif default, otomatis aktif lewat tombol <code>#btnPresetMatematikaFull</code> di Blok 1) &amp; <strong>Relevansi Mapel Aktif:</strong> Di dalam <code>buildPromptText()</code>, logika memeriksa <code>inpMapel</code> dan indikator <code>inpKisiKisi</code>. Blok penuh <em>Aturan Khusus Matematika</em> (Aljabar, Geometri, Sudut, Kartesius, Gradien, inline SVG) hanya dicetak jika mapel aktif termasuk rumpun hitungan/Matematika/IPA atau terdapat penanda rumus di kisi-kisi; untuk mapel non-matematika (mis. Bahasa Indonesia, IPS, PAI, PKn, Sejarah, PJOK), prompt menjaga agar aturan hitung &amp; SVG bersifat kondisional/ringkas saja tanpa mengganggu fokus wacana.</li>
+            <li><code>#selTampilkanSumberReferensi</code> (default <code>hide</code>): Memberikan pilihan apakah Gemini AI harus merahasiakan/menyembunyikan asal sumber referensi soal (nama file PDF/DOCX, penerbit, lembaga/tryout asal di halaman maupun metadata JSON-LD), menampilkannya secara jelas di pengantar/header, atau mencantumkannya secara ringkas di bagian catatan kaki (footer) saja.</li>
+          </ol>
+        </li>
+      </ul>
+
+      <h3 class="sub-title"><span class="pill">Blok 4</span> Standar Heading, Menu, Koreksi &amp; Timer Output (<code>#sec-4</code>)</h3>
+      <ul>
+        <li>Mempertahankan pola branding <code>[inpMapel] Kelas [inpKelas] • Soal Standar [inpPeruntukan] dari  [inpPublishBaseUrl]</code> (menggantikan frasa lama <code>— ala Pak @proyek 08986886061</code> beserta migrasi otomatis di <code>OLD_DEFAULT_HEADING_STANDARS</code>, tanpa badge tahun ajaran atau subjudul terpisah, dengan interpolasi otomatis nilai Blok 1 &amp; URL publikasi lewat <code>interpolateTokens()</code>), dan menjadikan bagian <strong>Standar Heading, Menu &amp; Countdown Timer</strong> sebagai satu sumber rujukan tunggal untuk format tombol angka progres <code>0/N</code> (hanya angka tanpa kata <code>Terjawab</code>, mis. <code>0/5</code> atau <code>0/50</code>), tombol toggle <code>Peta ([Awal]–[Akhir])</code> (tanpa kata <code>Nomor</code>; dilengkapi tombol <code>✕</code> &amp; <strong>auto-close setelah 6 detik</strong> dengan <code>clearTimeout</code>), serta tombol koreksi global <code>Selesai &amp; Koreksi Semua</code> agar aturan tersebut tidak berulang ganda di bagian Model Soal maupun Override Kisi-Kisi.</li>
+        <li><code>#inpFooterHalamanSoal</code> (default <code>Butuh soal latihan test TKA/CPNS, ujian, tryout, ulangan dll. ? Pesan ke WA 08986886061 •  [inpPublishBaseUrl]</code>): mewajibkan baris terbawah setiap halaman soal (<code>&lt;footer class="page-bottom-footer"&gt;</code>) tampil konsisten baik pada Mode Simulasi Real Ujian maupun Mode Latihan Sebelum Ujian, dalam format 1 layar 1 soal maupun 1 layar full soal (di atas padding bawah agar tidak tertutup kotak <code>WAKTU</code> bottom-center, terinterpolasi oleh <code>interpolateTokens()</code>).</li>
+        <li><code>#chkHeaderAutoHidePeta</code> (aktif default): menginstruksikan Gemini AI membuat panel header kuis <strong>auto-hide secara default saat scroll down</strong>, menyembunyikan judul, penghitung, tombol koreksi, kontrol huruf, pengubah tema, dan baris reset/timer atas agar hanya menyisakan <strong>1 baris ringkas berisi tombol <code>Peta ([Awal]–[Akhir])</code></strong>; panel header penuh akan muncul kembali saat siswa menekan tombol <code>Peta</code> tersebut (atau saat kembali ke posisi paling atas).</li>
+        <li><code>#inpTimerStandar</code> menetapkan posisi default kotak <code>WAKTU</code> (menggantikan label <code>TIME LEFT</code>, beserta migrasi otomatis <code>OLD_DEFAULT_TIMER_STANDAR</code>) mengambang di <strong>tengah paling bawah layar (bottom-center)</strong>, berukuran kecil/horizontal compact, semi-transparan, tetap bisa digeser, dengan <code>padding-bottom</code> memadai dan tanpa menyisakan ruang kosong di sisi kanan layar HP/desktop. Pada Mode Simulasi Real Ujian, bagian timer di Blok 4 hanya menegaskan posisi &amp; label <code>WAKTU</code> secara ringkas tanpa mengulang aturan larangan Jeda/Off dan alert waktu yang sudah ditetapkan satu kali di Mode 1.</li>
+        <li><code>#chkTombolCekPerSoal</code> (aktif default) + <code>#inpShopeeAffiliateUrl</code> (default <code>https://s.shopee.co.id/9V3UsVX00O</code>, bertipe <code>type="text"</code> agar mendapat tombol clear <code>✕</code> &amp; reset ke <code>DEFAULT_SHOPEE_AFFILIATE_URL</code>): menambahkan tombol mini <code>CEK</code> di akhir setiap kartu soal sekaligus seluruh pemicu tautan affiliate Shopee terpadu khusus <strong>Mode Latihan</strong>. Pada <strong>Mode Simulasi Real Ujian</strong>, banner <code>#shopeeRealExamNotice</code> muncul, <code>effectiveShopeeUrl</code> dikosongkan, dan <code>buildPromptText()</code> <strong>tidak lagi mencetak blok instruksi tombol <code>CEK</code> langsung maupun pemicu Shopee</strong> (cukup aturan penonaktifan di Mode 1 sehingga tidak ada aturan ganda atau saling bertentangan). Pada Mode Latihan, klik affiliate dikendalikan variabel <code>afclick=1</code> di <code>localStorage</code> per halaman (key unik berbasis <code>location.pathname + location.search</code>):
+          <ul style="margin: 4px 0 4px 18px;">
+            <li><strong>Tombol <code>CEK</code> saat belum menjawab:</strong> menampilkan pesan <code>"Silakan pilih atau lengkapi jawaban Soal X terlebih dahulu."</code> dengan efek <strong>berkedip (blinking)</strong> agar siswa paham harus menjawab dulu, sekaligus membuka tab baru ke Shopee jika <code>afclick != 1</code>.</li>
+            <li><strong>Tombol <code>CEK</code> saat sudah menjawab (<code>isChecked = true</code>):</strong> membuka pembahasan dan jika <code>afclick != 1</code> berubah menjadi tautan <code>target="_blank" rel="noopener noreferrer"</code> ke Shopee; setelah diklik, <code>afclick = 1</code> tersimpan dan seluruh tombol <code>CEK</code> tercek langsung nonaktif (tidak lagi merespon klik).</li>
+            <li><strong>Kotak Pembahasan / Analisis Opsi:</strong> jika diklik bagian mana pun di kotak pembahasan setelah klik <code>CEK</code> dan <code>afclick != 1</code>, membuka tab baru ke Shopee lalu mengunci <code>afclick = 1</code>.</li>
+            <li><strong>Pemicu Non-CEK saat <code>afclick != 1</code>:</strong> klik tombol angka progress (mis. <code>4/50</code>), klik kata <code>WAKTU</code> pada timer mengambang (tanpa mengganggu fungsi geser), klik kotak <strong>Rekapitulasi Hasil Latihan</strong>, serta klik tombol <strong>Reset Semua Jawaban</strong> ketika angka timer masih utuh belum berkurang. Begitu <code>afclick == 1</code> (atau saat Mode Simulasi Real Ujian aktif), seluruh pemicu di halaman tersebut berhenti membuka Shopee.</li>
+          </ul>
+        </li>
+        <li><code>#chkPembahasanSemuaOpsi</code> (aktif default): memastikan pembahasan tidak hanya menjelaskan kunci benar, tetapi juga membedah <strong>setiap opsi yang bukan jawaban benar</strong> mengapa opsi tersebut tidak dapat diterima sebagai jawaban soal tersebut (beserta arti istilah sulit jika ada), agar anak maupun orang tua yang mendampingi tidak kebingungan.</li>
+        <li><code>#chkGoogleAiOpsi</code> &amp; <code>#chkGoogleAiSoal</code> (aktif default) + <code>#chkCustomQueryAudiens</code> (aktif default) + <code>#chkGoogleForceUdm50</code> (nonaktif default): menginstruksikan Gemini AI menaruh simbol logo <code>G</code> Google 4 warna (inline SVG) di sisi paling kanan baris terakhir setiap pertanyaan maupun setiap opsi jawaban sebagai tautan <code>target="_blank" rel="nofollow noopener noreferrer"</code> ke Google Search standar (<code>https://www.google.com/search?q=...</code> <strong>tanpa</strong> parameter <code>udm=50</code> secara bawaan; pada Mode Simulasi Real Ujian dengan pengumuman tanpa skor blok ikon <code>G</code> otomatis ditiadakan, sedangkan jika pembahasan dibuka di akhir blok tersebut ditandai khusus hanya aktif di layar pembahasan pasca-submit). Alasan teknis: tautan eksternal yang memakai <code>udm=50</code> memicu dialog konfirmasi keamanan Google <em>"Continue with this search? Malicious queries could result in unsafe or harmful actions"</em>, sedangkan URL standar <code>?q=...</code> langsung terbuka normal tanpa popup sambil tetap menampilkan AI Overview dan bilah <em>Ask anything</em>. Berkat <code>#chkCustomQueryAudiens</code>, teks query <code>q=</code> wajib dimodifikasi otomatis menyisipkan profil audiens sesuai jenjang (<code>SD</code>: <em>"jelaskan untuk anak..."</em>, <code>SMP</code>: <em>"materi [Mapel] SMP..."</em>, <code>SMA</code>: <em>"analisis ... untuk SMA"</em>) agar penjelasan AI Overview Google selaras dengan daya tangkap siswa. Pada tautan di dalam kartu opsi wajib diberi <code>event.stopPropagation()</code> agar klik ikon <code>G</code> tidak ikut memilih jawaban siswa, dan disembunyikan saat cetak A4.</li>
+        <li><strong>Panel Disclaimer Kecil Soal AI (<code>#disclaimerPanel</code>):</strong> Menyediakan pilihan posisi/gaya disclaimer via <code>#selDisclaimerMode</code> (atas di bawah header, footer bawah soal terakhir, ganda atas-bawah, strip tipis menyatu di kartu pertama, atau nonaktif), kolom teks yang dapat diedit (<code>#inpDisclaimerTeks</code>), serta 4 chip preset kalimat (<code>data-preset-disclaimer</code>) yang menyampaikan bahwa soal dibuat oleh AI, berpotensi mengandung kesalahan, dan mempersilakan menghubungi Pak @proyek bila ada kekeliruan.</li>
+        <li><strong>Panel Laporan Evaluasi &amp; Analitik Pasca-Ujian (<code>#postExamAnalyticsPanel</code> &amp; <code>#chkAnalitikPascaUjian</code>):</strong> Wajib aktif otomatis saat Mode Simulasi Real Ujian dipilih (dikunci lewat <code>syncModePeruntukanUI()</code>) dan bersifat opsional pada Mode Latihan Mandiri; tersimpan ke <code>localStorage</code> serta ikut di-reset oleh <code>#btnResetAllForm</code>. Saat aktif, prompt menginstruksikan Gemini AI membekali output kuis dengan:
+          <ul style="margin: 4px 0 4px 18px;">
+            <li><strong>Ringkasan Hasil &amp; Status per Nomor:</strong> Skor Total (jumlah benar &amp; persentase), rincian identitas dari <code>EXAM_PARTICIPANT_PAYLOAD</code>, serta pengelompokan daftar nomor soal ke dalam <strong>Nomor Benar</strong>, <strong>Nomor Salah</strong>, dan <strong>Tidak Dijawab</strong>.</li>
+            <li><strong>Pelacakan Durasi Akurat per Nomor (<code>performance.now()</code>):</strong> Mencatat waktu aktif di <code>questionDurationsMs[no]</code> sejak soal tampil hingga ditinggalkan/disubmit, menjeda penghitungan otomatis saat <code>document.visibilityState === 'hidden'</code> (event <code>visibilitychange</code>), memformat durasi total &amp; per nomor menjadi menit-detik lewat <code>formatDurationMinSec(ms)</code> (mis. <code>42m 18d</code> / <code>02m 15d</code>), serta menandai <strong>Nomor Terlama Dikerjakan</strong> (indikasi soal sulit/butuh analisis panjang) dan <strong>Nomor Dilewati/Diskip</strong> (tidak dijawab atau dikunjungi lalu ditinggal tanpa jawaban sebagai indikasi lupa materi, belum menguasai konsep, atau manajemen waktu kurang teratur).</li>
+            <li><strong>Kesimpulan Rekomendasi Perbaikan Topik:</strong> Mewajibkan properti metadata <code>topic</code>/<code>indikator</code> pada tiap item <code>QUESTIONS</code>, mengagregasi ketepatan &amp; durasi per topik lewat <code>buildPostExamAnalyticsReport()</code>, dan mengurutkan topik dari ketepatan terendah, salah/kosong terbanyak, serta durasi terlama beserta saran belajar actionable (pada mode pengumuman resmi tanpa skor, analitik tetap direkam ke payload JSON/SQLite tanpa dibocorkan ke layar siswa).</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3 class="sub-title"><span class="pill">Blok 5</span> Kustomisasi Desain Fokus Siswa, Gambar Hotlink &amp; Arsitektur File (<code>#sec-5</code>)</h3>
+      <ul>
+        <li><strong>Panel Desain Nyaman &amp; Fokus (<code>#designOptionsPanel</code>):</strong>
+          <ul>
+            <li><code>#selPaletWarna</code> + <code>#chkStudentThemeSwitcher</code>: Menyediakan <strong>11 pilihan palet warna</strong> nyaman mata &amp; simulasi lengkap dengan pembagian warna utama, sekunder, dan tersier (10 tema nyaman mata + opsi ke-11 <strong>Model TKA Asli PUSMENDIK/ANBK</strong> dengan banner biru institusional <code>#2D5B8E–#3B70A8</code>, kartu putih overlapping <code>#FFFFFF</code>, serta tombol aksen CBT <code>#0D6EFD</code>/<code>#DC3545</code>/<code>#FFC107</code>), serta opsi pemilih tema di halaman kuis siswa berbasis <code>data-theme</code> + <code>localStorage</code>. Pada Mode Simulasi Real Ujian dengan Strict Lock aktif, daftar palet &amp; kontrol tombol huruf diringkas satu kali ke aturan penguncian Mode 1 agar tidak mengulang instruksi panjang yang tidak dipakai selama ujian.</li>
+            <li><code>#selFontFamily</code>: Default <em>Plus Jakarta Sans / Lexend + Fallback System UI</em> (membedakan huruf mirip <code>I/l/1</code> + angka <code>tabular-nums</code>).</li>
+            <li><code>#selFontSize</code>: Default <em>Besar Ramah HP</em> (18px, line-height 1.75, pertanyaan 19px, opsi 17px, kontainer mobile-first 100% di HP dan lega proporsional <code>max-width: 1200px</code> di desktop <code>&gt;= 1024px</code>), dengan migrasi otomatis nilai bawaan lama di <code>restoreFormStateFromStorage()</code>.</li>
+            <li><code>#selUkuranHeader</code>: Default <em>Auto-Hide Saat Scroll (Sisakan 1 Baris Tombol Peta)</em>, dengan pilihan ke-4 <strong>Model TKA Asli (Banner Biru PUSMENDIK/ANBK + Kartu Overlapping)</strong> yang menampilkan banner biru diagonal, identitas peserta kanan atas, serta bar kartu soal berisi <code>Soal nomor X</code>, <code>Ukuran font soal: A A A</code>, <code>INFORMASI SOAL</code>, <code>Sisa Waktu : HH:MM:SS</code>, dan <code>Daftar Soal</code>.</li>
+            <li><code>#selModeFokus</code> &amp; Preset 1-Klik <strong>Model TKA Asli</strong> (<code>#btnPresetModelTkaAsli</code> / <code>#btnPresetRealExamTkaAsli</code>): Pilihan daftar vertikal, toggle Semua/1 Soal per Layar, Step-by-Step, atau <strong>Model TKA Asli (PUSMENDIK / ANBK)</strong> dengan <em>split 2 panel</em> Stimulus|Soal ber-scroll mandiri di desktop <code>&gt;= 1024px</code>, tumpukan vertikal responsif di HP <code>&lt;= 640px</code>, 3 tombol navigasi pill bawah (Merah <em>Soal sebelumnya</em>, Kuning <em>Ragu-ragu</em> yang melabeli nomor soal berwarna kuning <code>#FFC107</code> pada peta <code>Daftar Soal</code> serta memunculkan notifikasi daftar nomor Ragu-ragu saat hendak submit agar peserta bisa memilih cek ulang atau tetap submit, Biru <em>Soal berikutnya</em>), serta kartu <em>Konfirmasi Tes</em>. Saat layout Model TKA Asli aktif, bagian heading/menu/timer di <code>buildPromptText()</code> otomatis menyesuaikan kapsul <code>Sisa Waktu</code> &amp; <code>Daftar Soal</code> agar tidak bentrok dengan aturan generic <code>Peta</code>/floating <code>WAKTU</code>.</li>
+            <li>4 Checkbox Aksesibilitas &amp; Kejelasan Grafik (aktif default): <code>#chkRespTouch</code> (layout <em>Mobile-First</em> <code>&lt;= 640px</code> terlebih dahulu dengan opsi vertikal penuh, touch target min 48px, tabel/stimulus scroll horizontal tanpa overflow halaman; responsif nyata Tablet <code>&gt;= 641px</code> &amp; Desktop <code>&gt;= 1024px</code> berkontainer lega <code>1140px–1280px</code> tanpa terkunci sempit ala tablet; serta kotak <code>WAKTU</code> &amp; tombol <code>Peta</code> proporsional saat resize dan zoom <code>A- / 100% / A+</code>), <code>#chkFokusTenang</code> (tanpa animasi/warna mencolok), <code>#chkFontControl</code> (tombol <code>A- / A / A+</code> untuk siswa), dan <code>#chkChartDataLabels</code> (untuk mapel hitungan/sains/kisi-kisi bergrafik <code>isQuantitativeOrVisual</code>, mewajibkan label angka eksak permanen via plugin Chart.js/SVG, skala sumbu Y presisi, &amp; kontras aman; sedangkan untuk mapel non-hitungan berbasis teks seperti Bahasa Indonesia otomatis diringkas menjadi 1 baris catatan kondisional hemat token).</li>
+          </ul>
+        </li>
+        <li><strong>Arsitektur File &amp; Panduan Design Boilerplate (<code>#inpFormatOutput</code> &amp; <code>#inpLayoutAkses</code>):</strong> Default tetap <strong>1 File Mandiri (HTML + CSS + JS)</strong> siap GitHub Pages, dengan opsi <em>Portal Multi-Pelajaran (HTML terhubung ke CSS terpusat)</em>. Pada akhir default <code>#inpLayoutAkses</code> ditambahkan instruksi: <code>Saya juga SUDAH mengupload panduan design html-nya di file: DESIGN-HTML-CSS-BOILER-PLATE-FOR-CONSISTENCY-gemini-code-output.html</code> (dengan migrasi otomatis <code>OLD_DEFAULT_LAYOUT_AKSES</code>).</li>
+        <li><strong>Panel Template Boilerplate &amp; External Static CSS / JS / Images (<code>#boilerplateExternalPanel</code>):</strong>
+          <ul>
+            <li><code>#chkUploadedBoilerplate</code> (nonaktif default) + <code>#inpBoilerplateFileName</code>: Menyatakan bahwa user sudah melampirkan file template boilerplate HTML/CSS/JS ke chat Gemini AI, sehingga AI wajib memakai cangkang HTML, CSS tema, dan fungsi mesin kuis dari file template tersebut secara langsung tanpa menulis ulang dari nol.</li>
+            <li><code>#chkExternalStaticAssets</code> (nonaktif default) + <code>#inpExtCssUrl</code>, <code>#inpExtJsUrl</code>, <code>#inpExtImgBaseUrl</code>: Menyatakan bahwa static CSS dan static JS cangkang kuis sudah diunggah ke server sendiri atau server umum/CDN, sehingga AI cukup membuat cangkang HTML ringan yang menautkan <code>&lt;link rel="stylesheet"&gt;</code>, <code>&lt;script src="..." defer&gt;</code>, dan basis URL folder images sambil hanya menuliskan metadata serta array <code>QUESTIONS</code> di file HTML halaman soal.</li>
+          </ul>
+        </li>
+        <li><strong>Panel Custom Printing Watermark Header &amp; Footer (<code>#printWatermarkPanel</code>):</strong>
+          <ul>
+            <li><code>#chkPrintWatermark</code> (aktif default) + <code>#inpPrintWatermarkHeader</code> (default <code>[inpMapel] Kelas [inpKelas] • [inpPeruntukan] — diambil dari [inpPublishBaseUrl]</code>), <code>#selPrintWatermarkHeaderAlign</code>, <code>#inpPrintWatermarkFooter</code> (default <code>Butuh soal latihan test TKA/CPNS, ujian, tryout, ulangan dll. ? Order ke WA 08986886061 •  [inpPublishBaseUrl]</code>), dan <code>#selPrintWatermarkFooterAlign</code> (bertipe <code>type="text"</code> agar mendapat tombol clear <code>✕</code>, reset ke <code>DEFAULT_PRINT_WATERMARK_HEADER</code> / <code>DEFAULT_PRINT_WATERMARK_FOOTER</code>, serta migrasi otomatis <code>OLD_DEFAULT_PRINT_WATERMARK_*</code>).</li>
+            <li>Di dalam <code>buildPromptText()</code>, helper <code>interpolateTokens()</code> otomatis mengganti placeholder <code>[inpMapel]</code>, <code>[inpKelas]</code>, <code>[inpPeruntukan]</code>, dan <code>[inpPublishBaseUrl]</code> pada header/footer watermark (maupun heading standar) sesuai nilai form saat ini.</li>
+            <li>Saat aktif, prompt menginstruksikan Gemini AI menyertakan aturan CSS <code>@page { size: A4; margin: 20mm 14mm 20mm 14mm; }</code> dan <code>@media print</code> dengan elemen running header (<code>position: fixed; top: 0;</code> + garis pembatas tipis di bawah) &amp; running footer (<code>position: fixed; bottom: 0;</code> + garis pembatas tipis di atas) yang tersembunyi di layar normal (<code>display: none</code>) serta memakai spacer cetak/margin aman agar tidak menimpa isi soal di halaman 1, 2, dst., lengkap dengan <code>break-inside: avoid; page-break-inside: avoid;</code> pada setiap kartu soal (<code>.q-card</code>).</li>
+          </ul>
+        </li>
+        <li><strong>Gambar Ilustrasi &amp; Hotlinking (<code>#inpGambarIlustrasi</code>):</strong> Memberi hak kepada Gemini AI mencarikan gambar ilustrasi relevan menggunakan URL publik yang mendukung hotlinking HTML (tanpa blokir login/hotlink untuk GitHub Pages) dengan sintaks <code>IMG HREF URL GAMBAR</code>, atau beralih ke preset <em>Inline SVG Matematika</em> / <em>SVG Presisi (JS Helper) + Aset Lokal</em>.</li>
+        <li><strong>Panel Mitigasi Kelemahan <code>&lt;svg&gt;</code> AI &amp; Aset Eksternal Gambar Kompleks (<code>#svgMitigationPanel</code>):</strong> Menyediakan checkbox <code>#chkSvgMitigasiStrict</code> (aktif default) dan kolom path aset milik sendiri <code>#inpAssetDomainPath</code> (default dinamis <code>/assets/YYYYMMDDHHmm/</code> via helper <code>formatTimestampSubpath()</code> &amp; <code>getDefaultAssetDomainPath()</code> dengan migrasi otomatis dari <code>OLD_DEFAULT_ASSET_DOMAIN_PATH</code> <code>/assets/</code> di <code>restoreFormStateFromStorage()</code> agar aset antarpaket soal tidak saling bentrok, plus tombol <code>#btnRefreshAssetTimestamp</code> untuk memperbarui kode unik waktu kapan saja). Di dalam <code>buildPromptText()</code>, blok ini memanfaatkan flag <code>isQuantitativeOrVisual</code> (berdasarkan <code>isMathOrCalcSubject || hasMathKisiMarker</code>): untuk mapel Matematika/IPA/IPAS/Ekonomi atau kisi-kisi bergrafik, prompt mencetak lengkap peringatan 5 kesalahan umum <code>&lt;svg&gt;</code>, kewajiban helper koordinat JavaScript, <code>viewBox="0 0 400 260"</code> + font min <code>14px–16px</code>, serta aturan aset kompleks; sedangkan untuk mapel non-hitungan berbasis teks (mis. Bahasa Indonesia), blok ini diringkas menjadi <strong>catatan kondisional 3 baris</strong> yang tetap menjaga aturan path lokal <code>/assets/YYYYMMDDHHmm/</code> tanpa membebani token dengan detail sudut/3D/parabola.</li>
+        <li><strong>Panel Supply File Gambar Bernomor GitHub Repo &amp; Modal Zoom Interaktif (<code>#ghRawImagesPanel</code>):</strong>
+          <ul>
+            <li><code>#chkGhRawImages</code> (aktif default) + pemilih kesiapan file gambar <code>#selGhImageSupplyMode</code> (<code>numbered_per_material</code>, <code>named_topic_list</code>, atau <code>no_image_yet</code>), 6 input dinamis (<code>#inpGhUser</code>, <code>#inpGhRepo</code>, <code>#inpGhBranch</code>, <code>#inpGhSubfolder</code>, <code>#inpGhFolderSlug</code>, <code>#inpGhImgExt</code>), tombol sinkronisasi <code>#btnSyncGhPathFromBlok1</code>, serta kotak pratinjau real-time <code>#ghRawUrlPreview</code>. Melalui helper khusus <code>formatMapelFolderSlug()</code> (menormalisasi teks mapel aktif menjadi kapital bersih tanpa karakter ilegal, mis. <code>Bahasa Indonesia</code> &rarr; <code>BAHASA-INDONESIA</code>, dengan fallback aman <code>MAPEL</code>), <code>formatMapelTitleSlug()</code>, <code>buildDynamicGhPathsFromBlok1()</code>, dan <code>syncGhPathsWithBlok1()</code>, kolom <code>#inpGhSubfolder</code> dan <code>#inpGhFolderSlug</code> otomatis mengikuti <code>inpMapel</code>, <code>inpKelas</code>, <code>inpPeruntukan</code>, dan <code>inpTahun</code> yang aktif di Blok 1 (selama tidak diedit manual, serta di-reset ke auto-sync saat tombol <code>✕</code> clear ditekan), disertai migrasi otomatis nilai statis lama <code>OLD_STATIC_GH_SUBFOLDER</code>/<code>OLD_STATIC_GH_FOLDER_SLUG</code> apabila mapel aktif bukan IPAS, fallback dinamis di <code>getGhRawParts()</code>, dan pembaruan langsung saat tombol <em>Update Prompt</em> di Blok 6 diklik.</li>
+            <li><strong>Nama File Output Wajib (Forced):</strong> Saat <code>#chkGhRawImages</code> atau <code>#chkImgZoomModal</code> dicentang, helper <code>getGhRawParts()</code> membentuk <code>forcedHtmlFilename = "{cleanSlug}.html"</code> (membersihkan ekstensi <code>.html</code> jika terlanjur tertulis) dan prompt memaksa Gemini AI menamai file HTML hasil kerjanya persis sama dengan isian <code>#inpGhFolderSlug</code> + <code>.html</code> (jangan langsung dinamai <code>index.html</code>, karena pemindahan ke subfolder <code>{slug}/index.html</code> dilakukan saat upload ke GitHub).</li>
+            <li><strong>Aturan Anti-Broken Image untuk Soal Teks Murni:</strong> Prompt menegaskan bahwa tag <code>&lt;img data-zoomable='true' ... src='.../{N}.{ext}'&gt;</code> di awal <code>QUESTIONS[].stimulus</code> <strong>HANYA</strong> disisipkan pada nomor soal yang benar-benar bergambar sesuai lampiran materi/kisi-kisi atau daftar file user. Untuk soal berbasis teks/wacana murni (atau bila mode <code>no_image_yet</code> dipilih), Gemini dilarang memaksakan tag <code>&lt;img&gt;</code> bernomor yang filenya belum diberitahukan tersedia.</li>
+            <li><code>#chkImgZoomModal</code> (aktif default): menginstruksikan Gemini menyisipkan widget modal zoom gambar <code>#imgZoomModal</code> beserta script kontrol zoom/pinch 2 jari/geser 1 jari/double-tap/wheel dan badge <em>"🔍 Ketuk gambarnya : perbesar"</em> (lengkap dengan listener <code>load</code> + <code>MutationObserver</code> agar gambar eksternal GitHub Raw langsung terdeteksi setelah selesai dimuat, serta <code>e.stopPropagation()</code>) tepat sebelum <code>&lt;/body&gt;</code>.</li>
+            <li><code>#chkPanduanUploadPngGithub</code> (aktif default): menginstruksikan Gemini AI agar setiap kali memakai daftar nama file <code>.PNG</code> kiriman user (baik lewat teks prompt, lampiran <code>.txt</code>, maupun screenshot <code>.jpg</code>) ke dalam tag <code>&lt;img src="..."&gt;</code>, Gemini wajib menyertakan panduan langkah demi langkah di akhir respons: (a) cara mengunggah file <code>.PNG</code> ke GitHub, (b) struktur folder repo yang harus persis sama dengan <code>src</code> (baik pola <code>raw.githubusercontent.com</code> maupun subpath unik <code>/assets/YYYYMMDDHHmm/</code>), dan (c) penjelasan tegas kapan <strong>GitHub Pages</strong> perlu atau tidak perlu diaktifkan (tidak wajib untuk file gambar saja jika repo Public dan dipanggil lewat <code>raw.githubusercontent.com</code>, tetapi <strong>wajib</strong> mengaktifkan GitHub Pages di <em>Settings &rarr; Pages</em> jika HTML kuis turut di-hosting di repo tersebut atau <code>src</code> memakai path relatif seperti <code>/assets/...</code> maupun domain <code>github.io</code>).</li>
+          </ul>
+        </li>
+        <li><strong>Aturan Simbol &amp; Prioritas Unicode (<code>#inpAturanSimbol</code>):</strong> Nilai bawaan diubah agar secara eksplisit mengutamakan karakter <strong>Unicode</strong> (<code>° ∠ √ ∛ π × ÷ ± ≈ ≠ ≤ ≥ ² ³ ₁ ₂ ½ → ⇒ Δ α β θ</code>) sebagai alternatif penulisan sintaks/simbol rumus &amp; sains agar selalu terbaca rapi di semua perangkat tanpa bergantung library LaTeX/MathJax. Di <code>restoreFormStateFromStorage()</code> juga disertakan migrasi otomatis bila <code>localStorage</code> masih menyimpan string default lama.</li>
+        <li><strong>Panel SEO, Googlebot, Snippet Kode &amp; Tracker ClickOutStat (<code>#seoTrackingPanel</code>):</strong> Menyediakan 3 opsi SEO aktif default untuk output kuis HTML: <code>#chkAutoJsonLd</code> (menyisipkan Schema.org JSON-LD <code>Quiz</code>/<code>LearningResource</code> otomatis di <code>&lt;head&gt;</code>), <code>#chkAutoMetaTags</code> (meta <code>description</code>, <code>keywords</code>, <code>robots</code>, OpenGraph, dan Twitter Card otomatis), dan <code>#chkGooglebotCrawlable</code> (struktur semantik &amp; konten ter-render di DOM awal tanpa <code>noindex</code>; saat Mode Simulasi Real Ujian dengan <code>#exam_identity_form</code> aktif, konten soal &amp; JSON-LD tetap di-render nyata di DOM awal sementara <code>#examIdentityOverlay</code> / <code>#exam_identity_form</code> tampil sebagai modal/overlay Tahap 1 dan <code>applyExamButtonLocks()</code> mengunci tombol dengan <code>disabled</code>/<code>aria-disabled="true"</code> sehingga <em>crawlability</em> tetap harmonis dengan penguncian ujian). Ditambah kolom <code>#inpPublishBaseUrl</code> (default <code>https://latihanonline.github.io/</code>), <code>#inpSeoSnippets</code> (<code>&lt;textarea&gt;</code> dengan nilai bawaan snippet resmi <strong>Google Tag Manager <code>GTM-5NQQMSNN</code></strong>—disimpan memakai HTML entity di markup agar tidak memecah blok tunggal <code>&lt;script&gt;</code> builder—serta tombol preset <code>#btnPresetGtmOfficial</code> &amp; clear <code>✕</code>), serta opsi aktif default <strong><code>#chkClickOutStatTracker</code></strong> (+ <code>#inpTrackerScriptUrl</code> default <code>https://clickoutstat.pages.dev/send.js</code> &amp; <code>#selTrackerTestCategory</code>) yang menyelaraskan seluruh output HTML/CSS/JS soal dengan <code>doku.tracker.html</code> (Jalur 1 Shopee <code>data-position</code> &amp; Jalur 2 Exam Tracker 6 Dimensi: <code>meta[name="quiz-title"]</code>/<code>test-category</code>, <code>#examIdentityOverlay</code> + <code>data-profile-field</code>, <code>&lt;article class="q-card"&gt;</code> dengan <code>data-question-number</code> asli <code>kisiNo</code> &amp; <code>data-question-topic</code> seragam 3–6 topik, <code>.option-card</code>/<code>.opt-btn</code>/<code>.bs-btn</code>, isolasi kata kunci <code>.btn-ragu</code>, <code>.map-num-btn[data-nav-question]</code>, <code>#gradeAllBtn</code>/<code>#submitAllBtn</code>/<code>#confirmSubmitNowBtn</code>/<code>#resetAllBtn</code>, dan <code>.exp-box.visible</code>/<code>.correct-opt</code>). Prompt mewajibkan Gemini AI menempelkan bagian <code>&lt;script&gt;</code> GTM sedekat mungkin ke paling atas <code>&lt;head&gt;</code>, bagian <code>&lt;noscript&gt;</code> tepat setelah tag pembuka <code>&lt;body&gt;</code>, serta melarang penempelan tag terpisah <code>G-V3Y5RPJ0MW</code> maupun ID lama/placeholder (<code>GTM-TWWF5NWM</code> / <code>GTM-XXXXXXX</code>). Selain itu, fungsi terpusat <code>triggerShopeeAffiliateOnce(triggerSource)</code> pada kuis hasil generate otomatis mengirim event <code>dataLayer.push({ event: 'shopee_affiliate_click', trigger_source, affiliate_url, page_host: location.hostname, page_path: location.pathname, page_url })</code> sebelum membuka tab Shopee sehingga seluruh klik konversi Shopee (termasuk yang lewat <code>window.open</code>) terdeteksi rapi di GTM <code>GTM-5NQQMSNN</code> (pastikan kontainer sudah <em>Submit → Publish</em>) dan tercatat ke stream GA4 <code>G-V3Y5RPJ0MW</code>.
+          <div class="callout-info" style="margin-top: 8px; margin-bottom: 4px;">
+            <strong>Catatan Target <code>https://latihanonline.github.io/</code> &amp; Antisipasi Publikasi di URL Lain:</strong>
+            <ul style="margin: 6px 0 0 18px;">
+              <li><strong>Portabel Lintas Domain (Tanpa Hardcode URL di JS):</strong> Seluruh logika runtime kuis (<code>AF_PAGE_KEY</code> berbasis <code>location.pathname + location.search</code>, event <code>dataLayer</code> yang menyertakan <code>page_host</code> &amp; <code>page_path</code>, serta path aset relatif seperti <code>/assets/</code>) dilarang meng-hardcode <code>https://latihanonline.github.io/</code> agar file HTML langsung jalan saat dipindah atau diduplikasi ke domain lain.</li>
+              <li><strong>Langkah Bila Publikasi ke Domain/URL Baru:</strong> (1) Perbarui kolom <code>#inpPublishBaseUrl</code> agar <code>canonical</code>/<code>og:url</code> sesuai; (2) Jika masih memakai akun Analytics yang sama, cukup tambahkan domain baru pada pengaturan <em>GA4 Stream / Cross-domain</em> &amp; GTM <code>GTM-5NQQMSNN</code> (data terpisah otomatis lewat <code>page_host</code>); (3) Jika ingin memisahkan properti pelacakan sama sekali, ganti saja isi <code>#inpSeoSnippets</code> dengan kode kontainer GTM baru.</li>
+            </ul>
+          </div>
+        </li>
+        <li><strong>Panel Proteksi / Obfuscation Data Array <code>QUESTIONS</code> (<code>#questionsObfuscationPanel</code>):</strong> Menyediakan checkbox <code>#chkObfuscateQuestions</code> (aktif default) dan pemilih cakupan <code>#selObfuscateScope</code> (hanya <code>answer</code>, <code>explanation</code>, <code>wrongReasons</code> sebagai rekomendasi aman SEO, atau ikut menyertakan <code>stimulus</code> &amp; <code>stem</code>). Aturan di hasil prompt kini diringkas padat tanpa pengulangan agar tetap tegas menjaga keutuhan <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;title&gt;</code>, <code>&lt;meta&gt;</code>, JSON-LD, CSS, struktur HTML, tema, kontrol font, peta soal, timer, tombol <code>G</code>, GTM, serta nama fungsi inti kuis (<code>renderQuestions</code>, <code>checkSingleQuestion</code>, <code>gradeAllQuestions</code>, <code>resetAllAnswers</code>, <code>updateProgressAndMap</code>), sembari hanya menyandikan isi array <code>QUESTIONS</code> untuk semua tipe soal (<code>PG</code>, <code>PGK</code>, <code>BS</code>, dan <code>Menjodohkan</code>).
+          <div class="callout-info" style="margin-top: 8px; margin-bottom: 4px;">
+            <strong>Catatan Dekoder, Batas Keamanan &amp; Checklist Verifikasi Browser (Output Kuis):</strong>
+            <ul style="margin: 6px 0 0 18px;">
+              <li><strong>Cara Kerja Dekoder:</strong> Data di dalam array <code>QUESTIONS</code> disandikan (misalnya kombinasi Base64 UTF-8 + transformasi/XOR ringan), lalu dibaca oleh fungsi pembantu dekoder berbasis <code>TextDecoder</code>/UTF-8 di dalam blok <code>&lt;script&gt;</code> utama (tanpa <code>eval()</code> dan tanpa <code>atob()</code> mentah agar karakter Unicode &amp; tag HTML/SVG tetap utuh). Hasil dekode wajib mengembalikan tipe data asli 100% identik: string tunggal untuk <code>PG</code>, array untuk <code>PGK</code>, objek pernyataan <code>S1..Sn</code> untuk <code>BS</code>, serta pasangan untuk <code>Menjodohkan</code>.</li>
+              <li><strong>Batas Keamanan <em>Client-Side</em>:</strong> Karena seluruh aplikasi kuis berjalan di browser pengguna (<em>client-side</em> tanpa backend), fungsi dekoder dan kuncinya tetap berada di sisi klien. Obfuscation ini efektif mencegah pengguna biasa menyalin-tempel kunci jawaban dan pembahasan secara mentah dari <em>View Source</em>, namun secara teknis tetap dapat didekode oleh pengguna mahir lewat DevTools (bukan enkripsi kriptografis absolut).</li>
+              <li><strong>Langkah Pengecekan Cepat di Browser:</strong>
+                (1) Buka DevTools tab <strong>Console</strong> lalu muat ulang halaman dan pastikan <strong>nol error runtime</strong>;
+                (2) Klik tombol <strong>CEK</strong> pada masing-masing tipe soal (<code>PG</code>, <code>PGK</code>, <code>BS</code>, <code>Menjodohkan</code>) dan pastikan status benar/salah, kunci jawaban, serta pembahasan/<code>wrongReasons</code> terdekode normal;
+                (3) Klik tombol <strong>Selesai &amp; Koreksi Semua</strong> untuk memverifikasi rekap skor total cocok dengan seluruh jawaban;
+                (4) Periksa cepat di tab <strong>Elements</strong> bahwa <code>&lt;title&gt;</code>, <code>&lt;meta&gt;</code>, JSON-LD, <code>.q-visual</code> SVG, switcher tema, dan GTM/<code>gtag</code> tetap utuh.</li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+
+      <h3 class="sub-title"><span class="pill">Blok 6</span> Hasil Prompt Gabungan &amp; Aksi (<code>#sec-6</code>)</h3>
+      <p>
+        Menampilkan output real-time dari <code>buildPromptText()</code> di dalam <code>&lt;pre id="promptOutputBox"&gt;</code> tanpa lencana <code>Blok 6</code>, tanpa tajuk <em>Hasil Prompt Gabungan Siap Pakai</em>/<em>Verifikasi Kunci Ketat</em>, maupun kotak callout terpisah. Wadah hitam dibungkus <code>#promptResizeWrap</code> dengan 3 handle seret (kiri <code>.prompt-resize-handle-left</code>, bawah <code>.prompt-resize-handle-bottom</code>, dan sudut kiri-bawah <code>.prompt-resize-handle-bl</code> via <code>initPromptBoxResize()</code>) sehingga dapat di-resize <strong>ke kiri</strong> (mengubah <code>--split-right-w</code> pada mode 2 kolom atau memperluas batas kiri pada mode 1 kolom) dan <strong>ke bawah</strong>, dengan klik ganda pada handle untuk reset ukuran lewat <code>resetPromptBoxResizeDimensions()</code>. Satu baris aksi sejajar (<code>.bottom-action-row</code>) hanya memuat 4 tombol sederajat: <strong>Copy Prompt ke Clipboard</strong> (<code>#btnCopyPromptBottom</code>), <strong>Update Prompt</strong> (<code>#btnRegenerateNow</code>, memuat tooltip panduan <em>Prompt Final</em> serta memicu flash alert sementara <code>#flashAlertToast</code> via <code>showFlashAlert("Prompt diperbarui ulang sesuai spesifikasi terbaru.")</code>), <strong>Gambar Kisi-Kisi</strong> (<code>.btn-gambar-kisikisi</code> menuju <code>https://imagesearch.out.web.id</code> untuk membuat prompt pendahuluan gambar kisi-kisi, bersumber dari repo <code>https://github.com/gdrivesdua/ImageSearchPromptBuilder</code>), dan tombol ikon panah ke atas <strong>↑</strong> (<code>#btnBackToTop</code>, <em>Kembali ke atas</em>). Status salin/reset memakai <code>#fb-6</code> dan cetak A4 memakai <code>@media print</code>; tombol <em>Cek Kelengkapan Blok 6</em> sengaja ditiadakan.
+      </p>
+    </section>
+
+    <!-- 5. Alur JavaScript -->
+    <section class="doc-card" id="alur-js">
+      <h2 class="sec-title">5. Alur JavaScript &amp; Sinkronisasi Form</h2>
+      <p>Seluruh logika interaktif berada di dalam satu IIFE di bagian bawah <code>index.html</code> dengan pola aliran data satu arah ke fungsi utama <code>buildPromptText()</code>:</p>
+      <pre class="code-block">Event input/change pada form
+   ├── Jika .main-model-cb berubah -> syncMainModelRangeUI() + enableSignatureSubOptions()
+   ├── Jika tombol preset / split / clear (✕) diklik -> ubah nilai input terkait
+   └── Selalu akhiri dengan -> updatePromptOutput()
+                                  ├── Mengisi #promptOutputBox.textContent = buildPromptText()
+                                  └── Menyimpan seluruh variabel form ke localStorage (pb_form_state_v1)</pre>
+      <ul>
+        <li><strong>Listener Global:</strong> <code>document.querySelectorAll("input, select, textarea")</code> otomatis memicu <code>updatePromptOutput()</code> setiap kali ada ketikan atau perubahan pilihan (kecuali <code>.main-model-cb</code> yang ditangani khusus agar UI range &amp; sub-opsi ikut tersinkron).</li>
+        <li><strong>Simpan Otomatis Semua Variabel Form (<code>pb_form_state_v1</code>):</strong> Fungsi <code>saveFormStateToStorage()</code> otomatis menyimpan seluruh nilai <code>input</code>, <code>select</code>, <code>textarea</code>, dan <code>checkbox</code> di dalam <code>.main-container</code> ke <code>localStorage</code> setiap kali terjadi perubahan. Saat halaman dimuat ulang/di-refresh, <code>restoreFormStateFromStorage()</code> memulihkan semua nilai tersebut (termasuk status rentang nomor model soal dan opsi dinamis <code>#selBatchStep</code>) tanpa mengganggu preferensi tampilan aksesibilitas header.</li>
+        <li><strong>Validasi Per Blok:</strong> Tombol dengan atribut <code>data-check-block="1..5"</code> memvalidasi input kritis pada blok 1–5 dan menulis pesan status ke <code>#fb-1</code> s.d. <code>#fb-5</code> (sedangkan <code>#fb-6</code> dipakai untuk status salin/refresh/reset di Blok 6).</li>
+        <li><strong>Reset Menyeluruh:</strong> Handler <code>#btnResetAllForm</code> mengembalikan semua value, select index, dan checkbox secara eksplisit, menghapus <code>localStorage.removeItem("pb_form_state_v1")</code> (dengan guard <code>isRestoringFormState</code> agar nilai default tidak langsung ditimpa ulang ke storage), lalu memanggil <code>syncMainModelRangeUI()</code> dan <code>updatePromptOutput()</code>.</li>
+      </ul>
+    </section>
+
+    <!-- 6. Catatan Penting & Pencegahan Bug -->
+    <section class="doc-card" id="gotcha">
+      <h2 class="sec-title">6. Catatan Penting &amp; Pencegahan Bug</h2>
+      <div class="callout-warn">
+        <strong>1. Hindari Menulis Literal <code>&lt;script&gt;</code> atau <code>&lt;style&gt;</code> di Atribut HTML:</strong><br />
+        Jangan menuliskan string tag mentah seperti <code>value="... (&lt;script&gt;) ..."</code> di dalam <code>&lt;option&gt;</code> atau <code>&lt;input&gt;</code>. Jika suatu script extractor atau validator mencocokkan <code>/&lt;script&gt;([\s\S]*?)&lt;\/script&gt;/</code>, tag literal di dalam atribut akan memicu kesalahan parsing. Gunakan istilah deskriptif seperti <code>(inline style)</code> dan <code>(inline script)</code>.
+      </div>
+      <ul>
+        <li><strong>2. Jaga Konsistensi Reset Form:</strong> Setiap kali menambah <code>&lt;input&gt;</code>, <code>&lt;select&gt;</code>, atau <code>&lt;textarea&gt;</code> baru, pastikan ID-nya ikut di-reset di dalam listener <code>#btnResetAllForm</code>.</li>
+        <li><strong>3. Kompatibilitas Express Fallback:</strong> Di <code>server.js</code>, pertahankan pola <code>app.use((req, res) =&gt; ...)</code> dan jangan mengubahnya menjadi <code>app.get('*')</code> agar terhindar dari error <code>path-to-regexp</code> pada Express versi baru.</li>
+        <li><strong>4. Validasi Cepat Inline JS:</strong> Sebelum deploy atau commit perubahan pada <code>index.html</code>, jalankan pengecekan sintaks JS inline dengan Node:<br />
+          <code>node -e 'const fs=require("fs");const h=fs.readFileSync("index.html","utf8");const m=h.match(/&lt;script&gt;([\s\S]*?)&lt;\/script&gt;/);new Function(m[1]);console.log("OK");'</code>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 7. Panduan Pengembangan Selanjutnya -->
+    <section class="doc-card" id="panduan-lanjut">
+      <h2 class="sec-title">7. Panduan Developer Selanjutnya</h2>
+      <p>Jika Anda ingin melanjutkan pengembangan aplikasi ini, berikut langkah praktis dan ide perluasan yang paling selaras dengan arsitektur saat ini:</p>
+      <ol>
+        <li><strong>Menambah Field Baru di Blok Mana Pun:</strong>
+          <ul>
+            <li>Tambahkan markup HTML memakai kelas <code>.field-group</code> (atau <code>.option-row-card.sub-card</code> untuk checkbox) agar tata letak otomatis responsif.</li>
+            <li>Ambil nilainya di <code>buildPromptText()</code> dan sisipkan ke array baris prompt.</li>
+            <li>Perbarui pesan validasi <code>blockNum === X</code> dan fungsi reset <code>#btnResetAllForm</code>.</li>
+          </ul>
+        </li>
+        <li><strong>Ekspor / Impor Preset JSON Multi-Mapel:</strong> Simpan otomatis per sesi sudah berjalan lewat <code>localStorage</code> (<code>pb_form_state_v1</code>). Sebagai pengembangan lanjutan, dapat ditambahkan fitur ekspor/impor preset berformat JSON bila guru ingin menyimpan beberapa profil mapel sekaligus.</li>
+        <li><strong>Persiapan Portal Multi-Pelajaran (CSS Terpusat):</strong> Ketika kelak membangun satu website GitHub Pages berisi banyak mata pelajaran, buat satu stylesheet bersama (misalnya <code>assets/kuis-theme.css</code>) berdasarkan variabel desain di Blok 5 (<code>#designOptionsPanel</code>), lalu pilih opsi <em>Portal Multi-Pelajaran: HTML Terhubung ke CSS Terpusat</em> pada <code>#inpFormatOutput</code>.</li>
+        <li><strong>Pratinjau Visual Palet &amp; Font:</strong> Dapat ditambahkan kotak preview mini di Blok 5 yang menampilkan simulasi tampilan kartu soal berdasarkan pilihan <code>#selPaletWarna</code>, <code>#selFontFamily</code>, dan <code>#selFontSize</code>.</li>
+      </ol>
+    </section>
+
+  </main>
+</body>
+</html>

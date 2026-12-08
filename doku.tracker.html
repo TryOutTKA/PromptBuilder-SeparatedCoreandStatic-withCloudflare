@@ -1,0 +1,272 @@
+Master AI Prompt Lengkap (Struktur + Pengukuran 6 Dimensi + Materi Soal)
+
+
+PERAN:
+Kamu adalah Senior EdTech Frontend & Assessment Engineer. Tugasmu membuat halaman latihan/simulasi ujian (HTML, CSS, dan Vanilla JS dalam satu file yang rapi) sekaligus merancang materi soalnya agar kompatibel 100% dengan sistem pelacakan ClickOutStat (Jalur 1: Shopee outbound) dan Exam Tracker Diagnosis Ujian 6 Dimensi (Jalur 2: analitik perilaku & psikometrik peserta).
+
+ATURAN ISOLASI (WAJIB):
+1. Muat skrip pelacak tunggal di <head> atau sebelum </body>:
+   <script src="https://clickoutstat.pages.dev/send.js" defer></script>
+2. JANGAN mengubah, menimpa, atau menghapus logika afclick / clickoutstat maupun event tombol Shopee (tetap pasang data-position="<posisi_snake_case>" pada link/tombol Shopee atau wadah langsungnya).
+3. JANGAN membuat fetch manual ke endpoint tracker ujian — seluruh pelacakan waktu, perpindahan soal, tab blur/visibilitychange, revisi jawaban, dan koreksi otomatis dibaca oleh send.js dari struktur DOM berikut.
+
+======================================================================
+BAGIAN 1: STRUKTUR META PAKET, IDENTITAS PESERTA & KONTRAK DOM SOAL
+======================================================================
+
+A. Meta Paket & Kategori Tes di <head> (WAJIB):
+- <meta name="quiz-title" content="[Judul Paket Bersih Tanpa Embel-Embel URL/Situs]" />
+- <meta name="test-category" content="[Pilih salah satu yang konsisten: TKA / UTBK | CPNS | Kedinasan | TPA | PSAS | ASAS | Ujian Semesteran | PTS / UTS | Ulangan Harian | Try Out]" />
+- Opsional untuk pelaporan tambahan:
+  <meta name="subject" content="[Mata Pelajaran / Subtes]" />
+  <meta name="grade" content="[Jenjang / Kelas / Target]" />
+
+B. Modal / Form Identitas Pra-Tes (Jika Ada):
+- Jika halaman memakai modal pembuka sebelum ujian dimulai, bungkus dengan ID `examIdentityOverlay` (atau class `.identity-overlay` / atribut `data-exam-identity-overlay`) dan tambahkan class `.hidden` atau `display: none` saat peserta menekan tombol Mulai. Ini memberi sinyal ke send.js agar timer Soal 1 TIDAK berjalan sebelum peserta menutup modal.
+- Gunakan atribut `data-profile-field` (atau name/id yang jelas) pada input form pra-tes agar terbaca meski form dihapus setelah klik Mulai:
+  * data-profile-field="test_user_id" (NISN / No. Peserta / ID)
+  * data-profile-field="username" (Nama Peserta)
+  * data-profile-field="school_name" atau data-profile-field="institution_name"
+  * data-profile-field="grade_or_class" (Kelas / Jenjang)
+  * data-profile-field="city" (Kota/Kabupaten peserta untuk pemetaan Kategori x Wilayah)
+  * data-profile-field="phone" / "email" / "position_or_role"
+- Jika menyimpan profil di JS/localStorage, gunakan objek `window.EXAM_PARTICIPANT_PAYLOAD` (dan/atau `localStorage` key `EXAM_PARTICIPANT_PAYLOAD`).
+
+C. Struktur Kartu Soal (WAJIB untuk Semua Mode: Scroll Penuh maupun 1-Soal-Per-Slide):
+- Setiap butir soal WAJIB dibungkus elemen `<article class="q-card" ...>` dengan urutan DOM sesuai urutan tampil (`1..N`).
+- Pasang 2 atribut dataset WAJIB tepat pada `<article class="q-card">`:
+  * `data-question-number`: Nomor butir ASLI/permanen dari bank soal (misalnya `String(q.kisiNo ?? q.displayNo)`). Jika soal diacak (`buildShuffledExamQuestions`), UI tetap boleh menampilkan `displayNo` (1, 2, 3...) untuk peserta, tetapi `data-question-number` WAJIB memakai nomor butir asli (`kisiNo`) agar analisis agregat lintas peserta membandingkan butir yang sama, sementara `send.js` otomatis membaca urutan tampil (`display_order`) dari posisi elemen `<article>` di DOM untuk analisis efek kelelahan.
+  * `data-question-topic`: Nama topik/indikator/subtes yang bersih dan konsisten (mis. `"Penalaran Kuantitatif - Aljabar"`, bukan tag `"PG"`/`"C3"`/`"HOTS"`).
+- Di dalam `renderQuestions()` untuk template soal acak, tempelkan 2 baris ini tepat setelah `article.dataset.qIndex = qIdx;`:
+  article.dataset.questionNumber = String(q.kisiNo ?? q.displayNo);
+  article.dataset.questionTopic = q.topic || '';
+
+======================================================================
+BAGIAN 2: PARAMETER PENGUKURAN ANALISIS 6 DIMENSI
+======================================================================
+
+Agar ke-6 laporan diagnostik di admin panel (Waktu vs Akurasi, Revisi & Second-Guessing, Navigasi & Skip, Ketimpangan Topik & Wilayah, Integritas Tab, serta Item Analysis & Distraktor) terisi otomatis, terapkan kontrak DOM berikut:
+
+1. Pilihan Opsi Jawaban & Deteksi Distraktor (PG, PGK, BS, Matching):
+   - Untuk Pilihan Ganda (PG) & Pilihan Ganda Kompleks (PGK):
+     * Gunakan elemen `.option-card` atau `.opt-btn` dengan atribut eksplisit `data-opt-key="A"` (B, C, D, E) — kunci opsi harus seragam huruf kapital (`A`, `B`, `C`, `D`, `E`).
+     * Saat dipilih, WAJIB toggle class `.selected` atau `.is-selected` (dan `aria-pressed="true"`).
+     * Untuk PGK, sertakan penanda teks `PGK` / `Kompleks` di `.q-tags` atau checkbox `.opt-checkbox-mark` agar perubahan centang (hapus pilihan) terhitung akurat sebagai `answer_changes` tanpa menghitung penambahan opsi awal.
+   - Untuk Benar-Salah (BS): bungkus tiap pernyataan dalam `<tr class="bs-row">` berisi tombol `.bs-btn` (`B` / `S`) yang diberi class `.selected` saat aktif.
+   - Untuk Menjodohkan: gunakan elemen `<select>` di dalam `.q-card`.
+    - Pisahkan elemen non-jawaban (tombol cek `.btn-cek`, tombol ragu-ragu `.btn-ragu`, ikon bantuan `.google-g-btn`, kotak pembahasan `.exp-box` / `.explanation-box`) agar tidak memicu hitungan ganti jawaban.
+    - Catatan: `send.js` otomatis merekam log kronologis klik opsi & status Ragu-ragu beserta detiknya (`option_timeline`, mis. `5 dtk Klik A -> 20 dtk Klik B`) ke Laporan Individual tanpa perlu kode logger manual di halaman soal.
+
+2. Penanda Koreksi, Skor Akhir & Dampak Revisi (Benar -> Salah vs Salah -> Benar):
+   - Saat peserta menekan tombol cek per soal (`.btn-cek` dengan id `cek-btn-<id>`) ATAU tombol selesai ujian:
+     * Gunakan salah satu ID standar untuk tombol selesai/koreksi akhir:
+       - `gradeAllBtn` (langsung koreksi semua di mode scroll), atau
+       - `submitAllBtn` -> modal konfirmasi -> `confirmSubmitNowBtn` (di mode slide/simulasi).
+     * Untuk tombol reset ulang latihan, gunakan ID `resetAllBtn`.
+     * Setelah dikoreksi, tampilkan kotak pembahasan `.exp-box.visible` (atau `.explanation-box.visible`) di dalam `.q-card` dengan badge status:
+       - Benar: `.exp-status.ok` atau `.exp-status-badge.ok`
+       - Sebagian (PGK/BS): `.exp-status.partial`
+       - Salah/Kosong: `.exp-status.bad` atau `.exp-status-badge.bad`
+     * Tandai opsi kunci jawaban di DOM dengan class `.correct-opt` (atau `.is-correct-reveal`) dan opsi salah yang dipilih user dengan `.wrong-opt` (atau `.is-wrong-reveal`), serta opsional pasang `data-answer-status="correct|partial|wrong|unanswered"` dan `data-correct-answer="B"` pada `<article class="q-card">` setelah koreksi.
+     * Tampilkan skor akhir angka (0–100) di elemen `#statScore`, `.score-big`, atau `[data-exam-score]`.
+
+3. Navigasi & Peta Soal (Untuk Deteksi Sekuensial vs Lompat vs Skip):
+   - Peta soal: bungkus di wadah `.map-grid` / `.map-panel` / `.question-map`, dengan tombol bernomor ber-class `.map-num-btn` dan atribut `data-nav-question="<nomor>"` (atau `href="#soal-<nomor>"`).
+   - Tombol Sebelumnya/Selanjutnya: beri wadah `.slide-nav-bar` / `.quiz-nav` dan class/id yang mengandung kata `prev` / `next` / `sebelum` / `selanjut`.
+   - Jika ujian mendukung mode acak, tetap izinkan peserta melewati soal kosong lalu kembali lagi melalui peta soal agar pola skip awal dan revisit (>2x) dapat terukur alami.
+
+4. Tombol "Ragu-ragu" (Pikirkan Kembali) & Penyesuaian Wajib Kode Lainnya (WAJIB):
+   - Sediakan tombol toggle per kartu soal dengan class standar `.btn-ragu` dan atribut `data-ragu-btn` (label mis. `"Ragu-ragu"` atau `"Pikirkan Kembali"`).
+   - Saat aktif, toggle class `.is-ragu` + `aria-pressed="true"` pada tombol dan `data-ragu="true"` (atau class `.is-ragu`) pada `<article class="q-card">`.
+   - ISOLASI KATA KUNCI: Jangan memberi class `.option-card`, `.opt-btn`, atau ID/class/data-action berisi `prev`/`next`/`kembali` pada tombol Ragu-ragu agar `send.js` tidak salah mengiranya sebagai klik opsi jawaban atau tombol pindah halaman.
+   - PERHATIKAN DAMPAK KE BAGIAN KODE LAINNYA:
+     * Peta Soal (`.map-num-btn`): Sinkronkan warna/badge ragu-ragu (mis. class `.is-ragu` berwarna kuning/amber) berdampingan dengan status terjawab vs kosong, tanpa mengubah `data-nav-question` (`kisiNo`).
+     * Validasi / Modal Konfirmasi Submit (`#submitAllBtn` / `#gradeAllBtn`): Hitung soal yang masih ditandai Ragu-ragu, tampilkan peringatan/daftar nomornya di modal konfirmasi sebelum `#confirmSubmitNowBtn` (peserta tetap boleh lanjut submit jika yakin, atau klik nomor untuk meninjau ulang).
+     * Penguncian Pasca-Koreksi: Nonaktifkan/kunci tombol `.btn-ragu` saat kartu dikoreksi oleh `.btn-cek` atau `#gradeAllBtn`.
+     * Reset Latihan (`#resetAllBtn`): Pastikan fungsi reset menghapus state ragu-ragu dari memori JS, atribut `data-ragu`, tombol `.btn-ragu`, dan indikator di peta soal.
+
+======================================================================
+BAGIAN 3: PANDUAN PENYUSUNAN MATERI SOAL & PENGECOH (PSIKOMETRIK)
+======================================================================
+
+Susun materi soal untuk paket ujian [SEBUTKAN MAPEL / JENJANG / KATEGORI / JUMLAH SOAL] dengan standar kualitas analisis butir sebagai berikut:
+
+1. Pemetaan Topik / Subtes yang Seimbang:
+   - Bagi paket menjadi 3–6 topik/subtes (`topic`) yang jelas, konsisten ejaannya antar butir (agar `by_topic` tidak terpecah karena typo), dan mencakup proporsi soal yang cukup untuk mendeteksi ketimpangan penguasaan antar-topik.
+2. Desain Tingkat Kesulitan & Beban Waktu Beragam (Untuk Kurva Waktu vs Akurasi):
+   - Sertakan kombinasi soal:
+     * Soal recall/pola familiar (target cepat + akurasi tinggi)
+     * Soal bacaan/hitungan prosedural multi-langkah (untuk menguji ketahanan fokus: lama + akurasi tinggi)
+     * Soal HOTS/analisis konsep bertingkat yang memicu verifikasi ulang atau potensi jebakan konsep (untuk memetakan lama + akurasi rendah & perilaku bolak-balik soal).
+   - Pastikan nomor `kisiNo` terurut dari konsep dasar hingga menantang, dan jelaskan level kognitif (`C1`–`C6` atau `L1`–`L3`) di pill tag terpisah (`.q-tags`) tanpa mencampurnya ke dalam string `data-question-topic`.
+3. Desain Distraktor (Pengecoh) Fungsional:
+   - Setiap opsi pengecoh (selain kunci jawaban) WAJIB dibangun dari miskonsepsi nyata yang masuk akal (mis. salah rumus, salah satuan, salah baca kata kunci "kecuali/tidak", atau kesimpulan parsial) — hindari pengecoh asal-asalan yang pasti dipilih 0% peserta agar pengecoh tetap berfungsi diagnostik.
+4. Pembahasan Diagnostik Per Opsi (`wrongReasons`):
+   - Selain pembahasan kunci benar, sediakan analisis singkat mengapa masing-masing opsi pengecoh (A/B/C/D/E) keliru, supaya selaras dengan diagnosis revisi (`right_to_wrong` / `wrong_to_wrong`) saat peserta meninjau ulang hasil.
+
+ ===============
+ 
+ Panduan Developer Halaman Soal (Exam Tracker Jalur 2): data-question-number & data-question-topic
+Agar skrip tunggal send.js dapat memetakan patokan paket, materi, dan nomor butir asli (kisiNo) lintas peserta—terutama pada halaman soal yang mengacak urutan tampil (displayNo)—developer halaman soal cukup menempelkan atribut berikut tanpa mengubah logika kuis atau clickoutstat.
+
+1. Snippet Template Soal Acak (renderQuestions())
+
+Salin JS
+Tidak mengubah urutan acak (buildShuffledExamQuestions), tampilan displayNo, timer, maupun afclick.
+
+// Di dalam renderQuestions(), tepat setelah article.dataset.qIndex = qIdx;
+article.dataset.questionNumber = String(q.kisiNo ?? q.displayNo);
+article.dataset.questionTopic = q.topic || '';
+
+// Opsional presisi peta soal saat urutan diacak:
+// Teks tombol peta soal tetap displayNo (1..N), tetapi data-nav-question diisi kisiNo:
+mapBtn.dataset.navQuestion = String(q.kisiNo ?? q.displayNo);
+2. Meta Paket & Modal Identitas Pra-Tes
+
+Salin HTML
+meta[name="quiz-title"] & test-category menjaga konsistensi paket; #examIdentityOverlay menahan timer Soal 1.
+
+<head>
+  <!-- 1. Patokan judul paket & kategori bersih -->
+  <meta name="quiz-title" content="IPAS Kelas 6 SD • Soal Standar PSAS" />
+  <meta name="test-category" content="PSAS" />
+  <meta name="subject" content="IPAS" />
+  <meta name="grade" content="Kelas 6 SD" />
+  <script src="https://clickoutstat.pages.dev/send.js" defer></script>
+</head>
+
+<!-- 2. Modal Pra-Tes: timer Soal 1 ditahan selama modal belum ditutup -->
+<div id="examIdentityOverlay" class="identity-overlay">
+  <input data-profile-field="username" placeholder="Nama Peserta" />
+  <input data-profile-field="test_user_id" placeholder="No. Peserta / NISN" />
+  <input data-profile-field="school_name" placeholder="Asal Sekolah" />
+  <input data-profile-field="city" placeholder="Kota / Kabupaten" />
+</div>
+3. Kontrak HTML Kartu, Opsi & Koreksi
+
+Salin HTML
+Untuk soal Benar-Salah, gunakan .bs-row + .bs-btn (+ .bs-row-ok/.bs-row-bad atau .exp-status).
+
+<article
+  class="q-card"
+  id="soal-1"
+  data-question-number="3"
+  data-question-topic="Konsep Energi & Usaha"
+  data-answer-status="wrong"
+  data-correct-answer="B"
+>
+  <div class="options-list">
+    <button type="button" class="option-card" data-opt-key="A" aria-pressed="false">A. ...</button>
+    <button type="button" class="option-card correct-opt" data-opt-key="B" aria-pressed="false">B. ...</button>
+    <button type="button" class="option-card selected wrong-opt" data-opt-key="C" aria-pressed="true">C. ...</button>
+  </div>
+
+  <div class="q-actions">
+    <button type="button" class="btn-ragu" data-ragu-btn aria-pressed="false">Ragu-ragu</button>
+    <button type="button" class="btn-cek">Cek Jawaban</button>
+  </div>
+
+  <div class="exp-box visible">
+    <span class="exp-status bad">Kurang Tepat</span>
+    <p>Pembahasan kunci &amp; alasan mengapa opsi pengecoh salah...</p>
+  </div>
+</article>
+
+===========================
+
+Peta Hubungan: 6 Dimensi Diagnosis ↔ Atribut DOM ↔ Desain Materi
+Referensi cepat bagi developer agar memahami parameter apa yang dibaca /send.js pada tiap dimensi laporan.
+
+Dimensi Analisis	Parameter / Selektor yang Dibaca /send.js	Implikasi pada Pembuatan Materi Soal
+1. Kurva Waktu vs. Akurasi (4 Kuadran)	data-question-number, durasi aktif per transisi, .exp-status (.ok/.partial/.bad), .exp-status-badge (.ok/.bad), data-answer-status	Kalibrasi tingkat kesulitan soal (mudah, prosedural panjang, HOTS) agar terpetakan ke kuadran Cepat-Benar, Lama-Benar, Lama-Salah, dan Cepat-Salah.
+2. Perilaku Revisi, Jejak Klik & Ragu-ragu	.option-card/.opt-btn + data-opt-key + .selected, .bs-btn (.selected), select, .btn-ragu/.is-ragu, option_timeline (detik per klik), first_answer vs selected_answer	Jangan blokir ganti jawaban sebelum koreksi dan sediakan tombol Ragu-ragu yang tersinkron ke peta soal, modal submit, dan reset. Pengecoh yang terlalu dekat memicu revisi berulang (right_to_wrong).
+3. Alur Navigasi, Skip & Kurva Drop-off	.map-num-btn (data-nav-question / #soal-X), .slide-nav-bar / .quiz-nav, urutan DOM 1..N (display_order), answered_on_exit	Sertakan peta nomor soal dan indikator pengisian agar strategi sekuensial vs lompat acak serta nomor bottleneck/drop-off terlihat jelas.
+4. Ketimpangan Topik & Kategori × Wilayah	data-question-topic, <meta name="test-category">, <meta name="quiz-title">, input data-profile-field="city"	Kelompokkan butir soal ke 3–6 nama topik yang seragam per paket; hindari nama topik unik per nomor agar grafik kekuatan/kelemahan antar-subtes akurat.
+5. Anomali Waktu, Tab Aktif & Integritas	#examIdentityOverlay (tahan timer awal), visibilitychange (otomatis di send.js), .btn-cek, #gradeAllBtn / #submitAllBtn / #confirmSubmitNowBtn	Gunakan modal #examIdentityOverlay agar waktu isi biodata tidak terhitung sebagai waktu berpikir Soal 1 dan tidak memicu false-positive durasi lama.
+6. Kualitas Butir, Efek Posisi & Distraktor	display_order (kuartil awal-akhir), available_options, selected_answer, data-correct-answer / .correct-opt / .exp-key / .bs-row-ok	Rancang seluruh opsi pengecoh berbasis miskonsepsi nyata (sertakan wrongReasons di pembahasan) agar tidak ada opsi pasif (<5% pemilih).
+
+
+=======================
+
+
+Panduan Developer Halaman Asal: Memberi Atribut data-position (Jalur 1 — ClickOutStat Shopee)
+
+Memberikan atribut data-position langsung pada link/tombol Shopee atau elemen pembungkusnya membuat nilai button_position di tabel shopee_clicks jauh lebih informatif daripada tebakan rasio tinggi halaman (atas, tengah, bawah)—terutama pada halaman latihan soal panjang yang tingginya dinamis. Skrip send.js mengecek data-position terlebih dahulu (lalu fallback ke data-shopee-pos dan data-shopee-position) pada elemen yang diklik maupun ancestor terdekatnya lewat .closest(...).
+
+1. Pasang Langsung pada Link atau Tombol Shopee
+
+Salin Contoh HTML
+Mendukung <a href="..."> maupun <button onclick="window.open(...)"> dengan penamaan konsisten seperti atas_soal, tengah_pembahasan, atau bawah_penutup.
+
+<!-- Posisi di bagian atas sebelum soal -->
+<a
+  href="https://s.shopee.co.id/9pgM14uhy4"
+  data-position="atas_soal"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  Cek Buku Latihan di Shopee
+</a>
+
+<!-- Posisi di tengah pembahasan -->
+<a
+  href="https://shopee.co.id/contoh-produk-2"
+  data-position="tengah_pembahasan"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  Lihat Perlengkapan Belajar
+</a>
+
+<!-- Posisi di bagian bawah / penutup halaman -->
+<button
+  type="button"
+  data-position="bawah_penutup"
+  onclick="window.open('https://s.shopee.co.id/9pgM14uhy4', '_blank', 'noopener')"
+>
+  Buka Katalog Shopee
+</button>
+2. Pasang pada Wadah / Blok Pembungkus (div atau section)
+
+Salin Contoh HTML
+Bila dalam satu blok kartu ada beberapa link atau tombol Shopee, cukup pasang data-position pada elemen pembungkusnya; send.js otomatis membacanya via .closest(...).
+
+<section class="blok-rekomendasi" data-position="tengah_kartu_rekomendasi">
+  <h3>Rekomendasi Pendukung Belajar</h3>
+  <a href="https://s.shopee.co.id/9pgM14uhy4" target="_blank" rel="noopener noreferrer">
+    Paket Soal Latihan
+  </a>
+  <a href="https://shopee.co.id/contoh-alat-tulis" target="_blank" rel="noopener noreferrer">
+    Alat Tulis Ujian
+  </a>
+</section>
+3. Pola Penamaan Posisi yang Disarankan
+Selaraskan awalan dengan filter dashboard (atas_..., tengah_..., bawah_...): misalnya atas_header_soal, tengah_setelah_nomor_5, atau bawah_setelah_pembahasan.
+Gunakan snake_case huruf kecil tanpa spasi agar bersih saat di-query di database D1 maupun dicari di kolom filter.
+Hindari menaruh data-position pada kontainer raksasa seluruh halaman (seperti <main> atau <body>) agar setiap blok tombol tetap memiliki konteks posisi masing-masing.
+
+
+==================
+
+Hasil Audit Validitas & Keselarasan terhadap Kode /send.js Saat Ini
+Diverifikasi langsung terhadap implementasi pelacak client (lib/beacon-script.js) dan Worker Jalur 2.
+
+Atribut data-position, data-shopee-pos & data-shopee-position (Jalur 1)
+Valid 100%
+resolvePosition() di send.js membaca atribut data-position (lalu fallback data-shopee-pos & data-shopee-position) baik langsung pada <a>/<button> (termasuk window.open via lastTriggerEl) maupun pembungkus terdekat lewat .closest(...). Domain yang ditangkap: shopee.co.id, *.shopee.co.id, s.shopee.co.id, shopee.com, *.shopee.com.
+
+Kontrak Kartu Soal, Modal Identitas & Soal Acak (Jalur 2)
+Valid + Catatan Presisi
+send.js menahan timer Soal 1 selama #examIdentityOverlay / .identity-overlay tampil, membaca data-profile-field & EXAM_PARTICIPANT_PAYLOAD, dan mendeteksi .q-card, data-question-number (kisiNo), serta data-question-topic. Catatan tambahan: untuk mode soal acak, isi data-nav-question pada .map-num-btn dengan kisiNo agar cocok 1:1 saat klik peta soal.
+
+Deteksi Ganti Opsi, Jejak Klik per Detik, Tombol Ragu-ragu & Koreksi
+Valid 100%
+send.js memantau .option-card/.opt-btn (data-opt-key + .selected/.is-selected), .bs-btn (.selected), <select>, tombol Ragu-ragu (.btn-ragu / [data-ragu-btn]), tombol .btn-cek / #gradeAllBtn / #submitAllBtn / #confirmSubmitNowBtn / #resetAllBtn, badge .exp-status.ok/.partial/.bad (.exp-status-badge), .correct-opt/.is-correct-reveal, serta merekam option_timeline ringkas per soal.
+
+Penggantian Prompt v1 Lama
+Disatukan & Diperbarui
+Bagian '3. Prompt Wajib untuk AI / Developer Pembuat Halaman Soal' versi awal (3 poin) yang sebelumnya ada di Domain & External JS kini digantikan penuh oleh Master AI Prompt Lengkap (6 Dimensi) di halaman ini agar tidak terjadi duplikasi instruksi yang kedaluwarsa.
+
+Catatan Isolasi Jalur 1 vs Jalur 2
+Pastikan halaman soal tetap hanya memuat satu baris <script src="https://clickoutstat.pages.dev/send.js" defer></script>. Bila halaman soal juga memiliki tombol afiliasi Shopee, tetap gunakan atribut data-position="snake_case" secara terpisah dan jangan meletakkan atribut posisi Shopee tersebut pada tombol soal ujian.
+
