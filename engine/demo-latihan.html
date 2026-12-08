@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Mode Latihan — Bahasa Indonesia Kelas 8 SMP (Static Engine)</title>
+  <meta name="quiz-title" content="Bahasa Indonesia Kelas 8 SMP • Demo Latihan Static Engine" />
+  <meta name="test-category" content="ASAS" />
+  <meta name="subject" content="Bahasa Indonesia" />
+  <meta name="grade" content="Kelas 8 SMP" />
+  <link rel="stylesheet" href="/engine/quiz-engine.css" />
+</head>
+<body>
+  <div id="quizAppRoot"></div>
+
+  <script>
+    window.QUIZ_CONFIG = {
+      title: "Bahasa Indonesia Kelas 8 SMP • Demo Latihan (Static Engine)",
+      mapel: "Bahasa Indonesia",
+      kelas: "Kelas 8 SMP",
+      peruntukan: "ASAS",
+      mode: "latihan",
+      layout: "scroll",
+      headerMode: "auto_hide",
+      themeDefault: "warm-paper",
+      showThemeSwitcher: true,
+      fontMode: "jakarta",
+      fontSizeMode: "large",
+      showFontControl: true,
+      durationMinutes: 60,
+      showCekPerSoal: true,
+      pembahasanSemuaOpsi: true,
+      shopeeUrl: "https://s.shopee.co.id/9V3UsVX00O",
+      googleAiSoal: true,
+      googleAiOpsi: true,
+      customQueryAudiens: true,
+      googleForceUdm50: false,
+      disclaimerMode: "top",
+      disclaimerText: "Demo Static Engine: Seluruh tampilan & mesin kuis berasal dari quiz-engine.css & quiz-engine.js.",
+      footerText: "Demo Konsep Static Engine • https://latihanonline.github.io/",
+      printWatermarkHeader: "Bahasa Indonesia Kelas 8 SMP • Demo Static Engine",
+      printWatermarkFooter: "https://latihanonline.github.io/",
+      enableAnalytics: true,
+      enableZoomModal: true
+    };
+
+    window.QUESTIONS = [
+      {
+        id: 1,
+        kisiNo: 1,
+        type: "PG",
+        topic: "Teks Laporan Hasil Observasi",
+        tags: ["C3", "Literasi"],
+        stimulus: "<p><strong>Kutipan Teks:</strong> Pohon bakau (<em>Rhizophora</em>) memiliki akar tunjang yang tumbuh menjulang dari batang untuk menopang pohon di lumpur pantai serta menahan gempuran ombak agar tidak terjadi abrasi.</p>",
+        stem: "Berdasarkan kutipan tersebut, fungsi utama akar tunjang pada pohon bakau adalah ....",
+        options: {
+          A: "menyimpan cadangan air tawar saat musim kemarau",
+          B: "menopang batang di lumpur pantai dan mencegah abrasi",
+          C: "menyerap cahaya matahari untuk fotosintesis daun",
+          D: "menarik serangga penyerbuk di sekitar hutan pantai"
+        },
+        answer: "B",
+        explanation: "Teks secara eksplisit menyebut akar tunjang berfungsi menopang pohon di lumpur pantai dan menahan gempuran ombak agar tidak terjadi abrasi.",
+        wrongReasons: {
+          A: "Tidak disebutkan fungsi penyimpanan air tawar pada kutipan.",
+          C: "Penyerapan cahaya matahari dilakukan oleh daun berklorofil, bukan akar tunjang.",
+          D: "Penarik serangga umumnya adalah bunga yang berwarna mencolok atau bernektar."
+        }
+      },
+      {
+        id: 2,
+        kisiNo: 2,
+        type: "PGK",
+        topic: "Kaidah Kebahasaan",
+        tags: ["C4", "PGK"],
+        stimulus: "",
+        stem: "Manakah di antara kalimat berikut yang merupakan kalimat efektif? (Pilih 2 jawaban benar)",
+        options: {
+          A: "Para siswa-siswi kelas 8 sedang mengikuti ujian di aula.",
+          B: "Siswa kelas 8 sedang mengikuti ujian di aula sekolah.",
+          C: "Agar supaya lulus, kita harus belajar dengan tekun.",
+          D: "Untuk meraih hasil terbaik, peserta perlu berlatih secara rutin."
+        },
+        answer: ["B", "D"],
+        explanation: "Kalimat B dan D hemat kata serta tidak mengandung pleonasme (pengulangan makna ganda).",
+        wrongReasons: {
+          A: "Tidak efektif karena jamak ganda ('para' + 'siswa-siswi').",
+          C: "Tidak efektif karena kata penghubung ganda ('agar' + 'supaya')."
+        }
+      },
+      {
+        id: 3,
+        kisiNo: 3,
+        type: "BS",
+        topic: "Struktur Iklan & Poster",
+        tags: ["C3", "B-S"],
+        stimulus: "<p>Sebuah poster bertuliskan: <em>\"Hemat Energi Mulai dari Rumah! Matikan lampu saat meninggalkan ruangan.\"</em></p>",
+        stem: "Tentukan Benar (B) atau Salah (S) untuk setiap pernyataan terkait poster di atas!",
+        statements: [
+          { id: "S1", text: "Poster tersebut bertujuan mengajak masyarakat menghemat listrik.", answer: "B" },
+          { id: "S2", text: "Kalimat pada poster menggunakan kata perintah/persuasif.", answer: "B" },
+          { id: "S3", text: "Poster hanya berlaku untuk gedung perkantoran besar.", answer: "S" }
+        ],
+        explanation: "Poster bersifat persuasif untuk hemat energi di lingkungan rumah tangga.",
+        wrongReasons: {
+          S3: "Kalimat poster secara tegas menyebut 'Mulai dari Rumah'."
+        }
+      },
+      {
+        id: 4,
+        kisiNo: 4,
+        type: "MENJODOHKAN",
+        topic: "Majas & Gaya Bahasa",
+        tags: ["C2", "Menjodohkan"],
+        stimulus: "",
+        stem: "Pasangkan kutipan kalimat di sebelah kiri dengan jenis majas yang tepat!",
+        pairs: [
+          { left: "Angin malam berbisik lembut di telingaku.", right: "Personifikasi" },
+          { left: "Suaranya menggelegar membelah angkasa.", right: "Hiperbola" },
+          { left: "Dewi malam mulai menyinari desa.", right: "Metafora" }
+        ],
+        explanation: "Personifikasi menginsankan benda mati; hiperbola melebih-lebihkan; metafora memakai kiasan langsung.",
+        wrongReasons: {}
+      }
+    ];
+  </script>
+  <script src="/engine/quiz-engine.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Mode Simulasi Real Ujian (Model TKA Asli PUSMENDIK) — Static Engine</title>
+  <meta name="quiz-title" content="Matematika SMP • Demo Simulasi TKA Asli" />
+  <meta name="test-category" content="TKA / UTBK" />
+  <meta name="subject" content="Matematika" />
+  <meta name="grade" content="Kelas 8 SMP" />
+  <link rel="stylesheet" href="/engine/quiz-engine.css" />
+</head>
+<body>
+  <div id="quizAppRoot"></div>
+
+  <script>
+    window.QUIZ_CONFIG = {
+      title: "SIMULASI TKA MATEMATIKA SMP (MODEL ASLI PUSMENDIK)",
+      mapel: "Matematika",
+      kelas: "Kelas 8 SMP",
+      peruntukan: "TKA",
+      mode: "real_exam",
+      postSubmitMode: "score_and_announcement",
+      announcementHtml:
+        '<h3 style="margin:0 0 8px;">Pengumuman Resmi Hasil Simulasi</h3><p style="margin:0 0 10px;">Data jawaban &amp; durasi Anda telah terekam. Silakan akses portal rekap resmi melalui tautan berikut:</p><a href="https://latihanonline.github.io/" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 16px;background:#0d6efd;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;">Buka Portal Nilai Resmi</a>',
+      identityFormEnabled: true,
+      identityCategory: "education",
+      strictLock: true,
+      layout: "tka_split",
+      headerMode: "tka_asli",
+      themeDefault: "tka-asli",
+      showThemeSwitcher: false,
+      fontMode: "jakarta",
+      fontSizeMode: "large",
+      showFontControl: true,
+      durationMinutes: 30,
+      showCekPerSoal: false,
+      pembahasanSemuaOpsi: true,
+      shopeeUrl: "",
+      googleAiSoal: true,
+      googleAiOpsi: true,
+      customQueryAudiens: true,
+      googleForceUdm50: false,
+      disclaimerMode: "none",
+      footerText: "Simulasi TKA Asli • Ditenagai oleh Static Quiz Engine",
+      enableAnalytics: true,
+      enableZoomModal: true
+    };
+
+    window.QUESTIONS = [
+      {
+        id: 1,
+        kisiNo: 1,
+        type: "PG",
+        topic: "Aljabar Linear",
+        tags: ["C3", "Numerasi"],
+        stimulus: "<p>Seorang pedagang membeli 3 dus buku tulis yang masing-masing berisi <em>x</em> buku. Setelah terjual 8 buku, sisa buku pedagang tersebut adalah 28 buku.</p>",
+        stem: "Persamaan linear satu variabel yang tepat untuk menentukan jumlah buku dalam 1 dus adalah ....",
+        options: {
+          A: "3x + 8 = 28",
+          B: "3x − 8 = 28",
+          C: "x − 24 = 28",
+          D: "8x − 3 = 28"
+        },
+        answer: "B",
+        explanation: "Total awal = 3 × x = 3x. Terjual 8 berarti dikurangi 8, sisanya 28. Jadi 3x − 8 = 28 (sehingga x = 12 buku/dus).",
+        wrongReasons: {
+          A: "Tanda +8 berarti bertambah 8 buku, padahal buku terjual (berkurang).",
+          C: "Keliru mengalikan 3 dengan 8 tanpa mengalikan 3 dengan x.",
+          D: "Tertukar koefisien jumlah dus (3) dengan jumlah buku terjual (8)."
+        }
+      },
+      {
+        id: 2,
+        kisiNo: 2,
+        type: "PG",
+        topic: "Gradien & Garis Lurus",
+        tags: ["C4", "HOTS"],
+        stimulus: "<p>Sebuah garis lurus <em>k</em> melalui titik A(2, 3) dan B(6, 11) pada bidang koordinat Kartesius.</p>",
+        stem: "Gradien (kemiringan) garis <em>k</em> adalah ....",
+        options: {
+          A: "½",
+          B: "2",
+          C: "−2",
+          D: "4"
+        },
+        answer: "B",
+        explanation: "Gradien m = (y₂ − y₁) / (x₂ − x₁) = (11 − 3) / (6 − 2) = 8 / 4 = 2.",
+        wrongReasons: {
+          A: "Terbalik menghitung Δx / Δy = 4 / 8 = ½.",
+          C: "Keliru memberi tanda negatif padahal nilai y naik saat x bertambah.",
+          D: "Hanya menghitung selisih Δx = 6 − 2 = 4 tanpa membagi Δy."
+        }
+      },
+      {
+        id: 3,
+        kisiNo: 3,
+        type: "PGK",
+        topic: "Teorema Pythagoras",
+        tags: ["C3", "PGK"],
+        stimulus: "<p>Diketahui beberapa kelompok ukuran panjang sisi segitiga (dalam cm).</p>",
+        stem: "Manakah kelompok sisi yang membentuk segitiga siku-siku? (Pilih 2 jawaban benar)",
+        options: {
+          A: "3 cm, 4 cm, 5 cm",
+          B: "5 cm, 6 cm, 7 cm",
+          C: "6 cm, 8 cm, 10 cm",
+          D: "4 cm, 5 cm, 8 cm"
+        },
+        answer: ["A", "C"],
+        explanation: "Tripel Pythagoras memenuhi a² + b² = c²: 3² + 4² = 25 = 5² dan 6² + 8² = 100 = 10².",
+        wrongReasons: {
+          B: "5² + 6² = 61 ≠ 49 (7²).",
+          D: "4² + 5² = 41 ≠ 64 (8²)."
+        }
+      }
+    ];
+  </script>
+  <script src="/engine/quiz-engine.js" defer></script>
+</body>
+</html>

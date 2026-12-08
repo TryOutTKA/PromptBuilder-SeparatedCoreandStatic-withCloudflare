@@ -329,6 +329,26 @@
               <td>Dokumentasi handover ini</td>
               <td>Dapat diakses langsung via browser pada rute <code>/doku.html</code> karena disajikan oleh <code>express.static</code>.</td>
             </tr>
+            <tr>
+              <td><code>engine/quiz-engine.css</code></td>
+              <td>Static CSS Mesin Kuis (Siap Upload GitHub)</td>
+              <td>Stylesheet <em>Mobile-First</em> reusable yang memuat 11 palet tema (<code>data-theme</code> termasuk <code>tka-asli</code> PUSMENDIK), 4 mode font, TKA split panel <code>&gt;= 1024px</code>, peta/timer mengambang, modal zoom, dan <code>@media print</code> watermark A4.</td>
+            </tr>
+            <tr>
+              <td><code>engine/quiz-engine.js</code></td>
+              <td>Static JS Mesin Kuis (Zero Dependencies)</td>
+              <td>Vanilla IIFE engine yang membaca <code>window.QUIZ_CONFIG</code> &amp; <code>window.QUESTIONS</code> (<code>PG</code>, <code>PGK</code>, <code>BS</code>, <code>MENJODOHKAN</code>, <code>ISIAN</code>), mendukung Mode Latihan &amp; Real Ujian (3-stage lock, form identitas SQLite, pengacakan anti-contek, Ragu-ragu, analitik durasi <code>performance.now()</code>, <code>afclick</code>, dekoder <code>OBF:</code> UTF-8, serta kontrak DOM <code>send.js</code>).</td>
+            </tr>
+            <tr>
+              <td><code>engine/demo-latihan.html</code></td>
+              <td>Demo Shell Ringan Mode Latihan</td>
+              <td>Contoh nyata output HTML hemat token (~130 baris) yang memanggil <code>/engine/quiz-engine.css</code> &amp; <code>/engine/quiz-engine.js</code> untuk Mode Latihan.</td>
+            </tr>
+            <tr>
+              <td><code>engine/demo-tka-real-exam.html</code></td>
+              <td>Demo Shell Ringan Mode TKA Real Ujian</td>
+              <td>Contoh nyata output HTML hemat token (~120 baris) dalam Mode Simulasi Real Ujian lengkap dengan layout <code>tka_split</code>, form identitas, dan strict lock.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -347,6 +367,7 @@
         <li><strong>Opsi Layout Layar Lebar 2 Kolom (<code>#selBuilderLayout</code>, <code>&gt;= 1024px</code>) &amp; CSS Mobile-First:</strong> CSS builder ditulis dengan pendekatan <em>Mobile-First</em> (aturan dasar layar kecil <code>&lt;= 640px</code> terlebih dahulu, lalu <code>@media (min-width: 641px)</code> untuk Tablet dan <code>@media (min-width: 1024px)</code> untuk Desktop). Pada layar desktop <code>&gt;= 1024px</code>, mode <code>1 Kolom</code> memakai kontainer lega <code>max-width: 1240px</code>, sedangkan mode <code>2 Kolom (70% | 30%)</code> menempatkan kolom kanan <code>#sec-6.prompt-preview-col</code> secara <code>position: fixed</code> dari <code>top: 0</code> hingga dasar layar (<code>100vh</code>) agar wadah <code>#promptOutputBox</code> fleksibel mengikuti tinggi layar maupun skala zoom huruf (tersimpan di <code>pb_builder_layout</code>).</li>
         <li><strong>Tombol ✕ Merah Clear di Sudut Kanan Bawah Tiap Input:</strong> Fungsi <code>initClearableFields()</code> otomatis membungkus setiap <code>input[type="text"]</code> dan <code>textarea</code> dengan tombol <code>.btn-clear-field</code> (<code>✕</code> merah) di pojok kanan bawah untuk mengosongkan isi kolom dengan satu klik sekaligus memperbarui output prompt dan tinggi textarea.</li>
         <li><strong>Kotak SOP Mitigasi Kisi-Kisi Global (<code>#sopMitigasiBox</code>):</strong> Di dalam kartu pertama (<code>#sec-ringkasan</code>), ditambahkan panel <code>&lt;details open&gt;</code> yang dapat dibuka-tutup berisi 5 langkah SOP mitigasi saat sekolah hanya memberikan info materi global (seperti daftar bab/halaman LKS di grup WA), agar pengguna tidak lupa mengunggah materi grup anak, menjabarkan judul bab, membagi sebaran nomor, memberi catatan pakem daerah/bahasa, dan menguji sampel soal awal.</li>
+        <li><strong>Tombol Pintas <code>⚡ Mode Static Engine (Hemat Token)</code> (<code>#btnTopQuickStaticEngine</code>):</strong> Ditempatkan di samping tombol cetak A4 pada kartu ringkasan atas agar guru dapat langsung mengaktifkan arsitektur Static Engine dalam 1 klik, mengisi URL CSS/JS GitHub Pages otomatis, dan langsung melompat ke panel pengaturannya di Blok 5.</li>
       </ul>
     </section>
 
@@ -445,7 +466,7 @@
         <li><strong>Panel Template Boilerplate &amp; External Static CSS / JS / Images (<code>#boilerplateExternalPanel</code>):</strong>
           <ul>
             <li><code>#chkUploadedBoilerplate</code> (nonaktif default) + <code>#inpBoilerplateFileName</code>: Menyatakan bahwa user sudah melampirkan file template boilerplate HTML/CSS/JS ke chat Gemini AI, sehingga AI wajib memakai cangkang HTML, CSS tema, dan fungsi mesin kuis dari file template tersebut secara langsung tanpa menulis ulang dari nol.</li>
-            <li><code>#chkExternalStaticAssets</code> (nonaktif default) + <code>#inpExtCssUrl</code>, <code>#inpExtJsUrl</code>, <code>#inpExtImgBaseUrl</code>: Menyatakan bahwa static CSS dan static JS cangkang kuis sudah diunggah ke server sendiri atau server umum/CDN, sehingga AI cukup membuat cangkang HTML ringan yang menautkan <code>&lt;link rel="stylesheet"&gt;</code>, <code>&lt;script src="..." defer&gt;</code>, dan basis URL folder images sambil hanya menuliskan metadata serta array <code>QUESTIONS</code> di file HTML halaman soal.</li>
+            <li><code>#chkExternalStaticAssets</code> (nonaktif default) + <code>#chkStaticEngineContractMode</code> (aktif default) + <code>#inpExtCssUrl</code>, <code>#inpExtJsUrl</code>, <code>#inpExtImgBaseUrl</code>: Mewujudkan konsep arsitektur <strong>Static Engine Hemat Token (~80%)</strong>. Di panel ini tersedia tautan langsung <em>Download</em> <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code>, tautan pratinjau live <code>demo-latihan.html</code> &amp; <code>demo-tka-real-exam.html</code>, tombol <code>#btnFillGithubEngineUrls</code> (otomatis mengisi URL CSS/JS berbasis <code>#inpPublishBaseUrl</code> + <code>/assets/quiz-engine.*?v=1</code> dan mengaktifkan kedua checkbox), serta lencana status dinamis <code>#staticEngineStatusNote</code> (ikut ter-reset di <code>#btnResetAllForm</code>). Apabila <code>#chkExternalStaticAssets</code> dan <code>#chkStaticEngineContractMode</code> sama-sama aktif, fungsi <code>buildPromptText()</code> otomatis beralih dari mode prompt monolitik menjadi <strong>Mode Kontrak Data</strong>: seluruh instruksi CSS tema, layout, timer, peta, modal zoom, dan JS mesin kuis tidak lagi ditulis ulang di prompt, dan sebagai gantinya builder langsung menserialisasikan semua pilihan Blok 1–5 menjadi objek JSON <code>window.QUIZ_CONFIG</code> serta memberikan skema baku <code>window.QUESTIONS</code> agar AI pembuat soal cukup mengisi metadata <code>&lt;head&gt;</code> + data soal saja.</li>
           </ul>
         </li>
         <li><strong>Panel Custom Printing Watermark Header &amp; Footer (<code>#printWatermarkPanel</code>):</strong>
@@ -547,6 +568,13 @@
         <li><strong>Ekspor / Impor Preset JSON Multi-Mapel:</strong> Simpan otomatis per sesi sudah berjalan lewat <code>localStorage</code> (<code>pb_form_state_v1</code>). Sebagai pengembangan lanjutan, dapat ditambahkan fitur ekspor/impor preset berformat JSON bila guru ingin menyimpan beberapa profil mapel sekaligus.</li>
         <li><strong>Persiapan Portal Multi-Pelajaran (CSS Terpusat):</strong> Ketika kelak membangun satu website GitHub Pages berisi banyak mata pelajaran, buat satu stylesheet bersama (misalnya <code>assets/kuis-theme.css</code>) berdasarkan variabel desain di Blok 5 (<code>#designOptionsPanel</code>), lalu pilih opsi <em>Portal Multi-Pelajaran: HTML Terhubung ke CSS Terpusat</em> pada <code>#inpFormatOutput</code>.</li>
         <li><strong>Pratinjau Visual Palet &amp; Font:</strong> Dapat ditambahkan kotak preview mini di Blok 5 yang menampilkan simulasi tampilan kartu soal berdasarkan pilihan <code>#selPaletWarna</code>, <code>#selFontFamily</code>, dan <code>#selFontSize</code>.</li>
+        <li><strong>Pemeliharaan &amp; Versioning Static Engine (<code>/engine/quiz-engine.css</code> &amp; <code>/engine/quiz-engine.js</code>):</strong>
+          <ul>
+            <li><strong>Alasan Arsitektur:</strong> Memisahkan CSS dan JS mesin kuis ke file statis di GitHub membuat AI generasi berikutnya tidak perlu mengulang ribuan baris kode template yang sama di setiap paket soal—cukup menghasilkan kerangka <code>&lt;div id="quizAppRoot"&gt;&lt;/div&gt;</code>, objek <code>window.QUIZ_CONFIG</code>, dan array <code>window.QUESTIONS</code>.</li>
+            <li><strong>Skema Wajib Kontrak Data:</strong> Pastikan setiap pembaruan di <code>quiz-engine.js</code> menjaga kompatibilitas mundur terhadap properti <code>window.QUIZ_CONFIG</code> (<code>mode</code>, <code>layout</code>, <code>headerMode</code>, <code>themeDefault</code>, <code>postSubmitMode</code>, <code>identityFormEnabled</code>, <code>identityCategory</code>, <code>strictLock</code>, <code>shopeeUrl</code>, <code>obfuscationKey</code>, dll.) dan skema item <code>window.QUESTIONS</code> (<code>id</code>, <code>kisiNo</code>, <code>type</code>, <code>topic</code>, <code>tags</code>, <code>stimulus</code>, <code>stem</code>, <code>options</code>/<code>statements</code>/<code>pairs</code>, <code>answer</code>, <code>explanation</code>, <code>wrongReasons</code>, serta prefix <code>OBF:</code> UTF-8).</li>
+            <li><strong>Cache-Busting saat Deploy ke GitHub:</strong> Saat mengunggah revisi baru <code>quiz-engine.css</code> atau <code>quiz-engine.js</code> ke folder <code>/assets/</code> di repo GitHub Pages, naikkan parameter versi (mis. dari <code>?v=1</code> ke <code>?v=2</code>) pada tombol <code>activateStaticEnginePreset()</code> di <code>index.html</code> agar browser siswa langsung memuat engine terbaru tanpa tertahan cache lama.</li>
+          </ul>
+        </li>
       </ol>
     </section>
 

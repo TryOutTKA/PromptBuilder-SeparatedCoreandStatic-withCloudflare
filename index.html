@@ -1943,6 +1943,7 @@
           <div class="doc-meta-line" id="docMetaLine">untuk ASAS / ULHAR / TKA / TRY OUT Mata Pelajaran.</div>
         </div>
         <div class="doc-btn-group">
+          <button type="button" class="btn-prompt-shortcut" id="btnTopQuickStaticEngine" title="Aktifkan Mode Static Engine GitHub (Hemat Token 80%) &amp; unduh file CSS/JS engine">⚡ Mode Static Engine (Hemat Token)</button>
           <button type="button" class="btn-dark-a4" id="btnPrintA4">Cetak / Simpan PDF (A4)</button>
           <button type="button" class="btn-reset-soft" id="btnResetAllForm">Reset Semua Input</button>
         </div>
@@ -2774,20 +2775,37 @@
           <label class="option-row-card sub-card">
             <input type="checkbox" class="sub-option-cb" id="chkExternalStaticAssets" />
             <div class="option-text-wrap">
-              <strong>Sudah Mengunggah Static CSS &amp; Static JS ke Server / Server Umum (External Script &amp; Stylesheet) <span class="suboption-tag">HTML Ringan &amp; Modular</span></strong>
-              <span>Centang jika file static CSS dan static JS mesin kuis sudah diunggah ke server sendiri atau server publik (GitHub Pages / CDN), sehingga Gemini AI cukup menautkan URL eksternal lewat <code>&lt;link rel="stylesheet"&gt;</code> dan <code>&lt;script src="..."&gt;</code> tanpa menuliskan ulang kode CSS/JS boilerplate panjang di dalam HTML.</span>
+              <strong>Sudah Mengunggah Static CSS &amp; Static JS ke Server / GitHub (External Script &amp; Stylesheet) <span class="suboption-tag">HTML Ringan &amp; Modular</span></strong>
+              <span>Centang jika file static CSS dan static JS mesin kuis sudah diunggah ke server sendiri atau GitHub Pages/CDN, sehingga Gemini AI cukup menautkan URL eksternal lewat <code>&lt;link rel="stylesheet"&gt;</code> dan <code>&lt;script src="..."&gt;</code> tanpa menuliskan ulang kode CSS/JS boilerplate panjang di dalam HTML.</span>
+            </div>
+          </label>
+
+          <label class="option-row-card sub-card">
+            <input type="checkbox" class="sub-option-cb" id="chkStaticEngineContractMode" checked />
+            <div class="option-text-wrap">
+              <strong>Mode Hemat Token (Kontrak Data <code>QUIZ_CONFIG + QUESTIONS</code>) <span class="suboption-tag">Hemat Token ~80%</span></strong>
+              <span>Saat <em>External Static CSS &amp; JS</em> dicentang, ringkas prompt otomatis menjadi <strong>Kontrak Data</strong> saja (membuang instruksi pembuatan CSS/JS tema, timer, peta, dan zoom yang sudah ditangani <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code>) dan langsung menyertakan objek <code>window.QUIZ_CONFIG</code> siap pakai sesuai seluruh opsi Blok 1–5 pilihan Anda.</span>
             </div>
           </label>
         </div>
 
-        <div class="form-grid-3" style="margin-bottom: 6px;">
+        <div class="preset-chips" style="margin-top: 0; margin-bottom: 12px;">
+          <span style="font-size: 13px; font-weight: 700; align-self: center;">Alat Static Engine Siap Upload ke GitHub:</span>
+          <a href="/engine/quiz-engine.css" download="quiz-engine.css" class="chip-btn" style="text-decoration:none;background:#dcfce7;color:#166534;border-color:#86efac;">⬇ Download quiz-engine.css</a>
+          <a href="/engine/quiz-engine.js" download="quiz-engine.js" class="chip-btn" style="text-decoration:none;background:#dcfce7;color:#166534;border-color:#86efac;">⬇ Download quiz-engine.js</a>
+          <a href="/engine/demo-latihan.html" target="_blank" rel="noopener noreferrer" class="chip-btn" style="text-decoration:none;">👁 Demo Latihan</a>
+          <a href="/engine/demo-tka-real-exam.html" target="_blank" rel="noopener noreferrer" class="chip-btn" style="text-decoration:none;">👁 Demo TKA Real Ujian</a>
+          <button type="button" class="chip-btn" id="btnFillGithubEngineUrls" style="background:#dbeafe;color:#1e3a8a;border-color:#93c5fd;">🔗 Isi URL GitHub Otomatis &amp; Aktifkan</button>
+        </div>
+
+        <div class="form-grid-3" style="margin-bottom: 8px;">
           <div class="field-group" style="margin-bottom: 0;">
             <label for="inpExtCssUrl">Alamat URL Static CSS</label>
             <input
               type="text"
               id="inpExtCssUrl"
               value=""
-              placeholder="https://domain.com/assets/kuis.css"
+              placeholder="https://latihanonline.github.io/assets/quiz-engine.css?v=1"
             />
           </div>
           <div class="field-group" style="margin-bottom: 0;">
@@ -2796,7 +2814,7 @@
               type="text"
               id="inpExtJsUrl"
               value=""
-              placeholder="https://domain.com/assets/kuis.js"
+              placeholder="https://latihanonline.github.io/assets/quiz-engine.js?v=1"
             />
           </div>
           <div class="field-group" style="margin-bottom: 0;">
@@ -2809,8 +2827,8 @@
             />
           </div>
         </div>
-        <p class="small-note" style="margin: 0;">
-          Isikan URL server/CDN yang aktif (boleh isi salah satu atau ketiganya). Saat opsi External Static CSS/JS dicentang, Gemini AI akan menjadikan URL tersebut sebagai referensi cangkang <code>HTML</code> tanpa menduplikasi boilerplate CSS/JS secara inline.
+        <p class="small-note" id="staticEngineStatusNote" style="margin: 0; padding: 8px 10px; border-radius: 8px; background: #f8fafc; border: 1px solid #cbd5e1;">
+          Status saat ini: <strong>Mode Standar (Single File HTML+CSS+JS Lengkap)</strong>. Unduh <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code>, unggah ke GitHub Pages (mis. folder <code>/assets/</code>), lalu klik <strong>Isi URL GitHub Otomatis &amp; Aktifkan</strong> untuk beralih ke mode hemat token.
         </p>
       </div>
 
@@ -3552,6 +3570,8 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
         const uploadedBoilerplate = document.getElementById("chkUploadedBoilerplate").checked;
         const boilerplateFileName = document.getElementById("inpBoilerplateFileName").value.trim();
         const externalStaticAssets = document.getElementById("chkExternalStaticAssets").checked;
+        const staticEngineContractModeEl = document.getElementById("chkStaticEngineContractMode");
+        const staticEngineContractMode = staticEngineContractModeEl ? staticEngineContractModeEl.checked : false;
         const extCssUrl = document.getElementById("inpExtCssUrl").value.trim();
         const extJsUrl = document.getElementById("inpExtJsUrl").value.trim();
         const extImgBaseUrl = document.getElementById("inpExtImgBaseUrl").value.trim();
@@ -4013,599 +4033,8 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
 
         const effectiveShopeeUrl = modePeruntukanSoal === "real_exam" ? "" : shopeeAffiliateUrl;
 
-        return [
-          `Kamu adalah ${role}. Saya sudah mengunggah materi pelajaran, file kisi-kisi soal${rujukanContohSoal ? ", dan/atau file contoh soal rujukan" : ""} ${peruntukan}${metaWaktuPhrase} untuk ${kelas}. Buatkan Paket Soal Latihan ${peruntukan} mata pelajaran ${mapel} (${kelas})${tahunDashPhrase} ${introCountPhrase} yang disusun berdasarkan indikator dan bentuk soal pada kisi-kisi tersebut.`,
-          "",
-          ...(batchLines.length > 0 ? [...batchLines, ""] : []),
-          ...(filePriorityLines.length > 0 ? [...filePriorityLines, ""] : []),
-          ...cognitiveLines,
-          "",
-          ...(mathLines.length > 0 ? [...mathLines, ""] : []),
-          modelSpecificBlock,
-          "",
-          "KETENTUAN BENTUK SOAL & KISI-KISI:",
-          `- Bentuk soal: ${bentukSoal}`,
-          `- Acuan materi & kisi-kisi: ${kisiKisi}`,
-          "",
-          ...modePengerjaanLines,
-          "",
-          "STANDAR HEADING, MENU & COUNTDOWN TIMER:",
-          ...(isTkaAsliLayout
-            ? [
-                `- Heading & Identitas Tes (Model TKA Asli): tampilkan pada banner biru atas PUSMENDIK/ANBK (${interpolateTokens(headingStandar)}), sedangkan di dalam kartu soal putih tampilkan judul 'Soal nomor X' di kiri dan label mapel '${mapel}' di kanan atas.`,
-                "- Menu & Navigasi CBT Model TKA Asli: gunakan tombol biru 'INFORMASI SOAL', kapsul 'Sisa Waktu : HH:MM:SS', tombol biru 'Daftar Soal ⊞' (grid nomor 1..N dengan status Aktif, Terjawab biru, Ragu-ragu kuning #FFC107, Belum dijawab putih + tombol '✕' tutup; klik nomor langsung menuju soal), 3 tombol navigasi bawah berwarna ('◀ Soal sebelumnya' merah, '☐ Ragu-ragu' kuning toggle penanda ragu-ragu, 'Soal berikutnya ▶' biru / 'Selesai & Submit Tes'), serta notifikasi daftar nomor Ragu-ragu saat hendak submit agar peserta bisa memilih cek ulang atau tetap submit.",
-                modePeruntukanSoal === "real_exam"
-                  ? `- Posisi & perilaku Timer (${durasi} menit): tampilkan countdown 'Sisa Waktu : HH:MM:SS' di kapsul kanan atas kartu soal (tabular-nums, tetap terlihat jelas saat scroll di HP maupun desktop tanpa menutupi soal; tanpa tombol Jeda maupun Off${realExamStrictLock ? ", mulai berjalan saat opsi soal pertama dipilih pada Tahap 2" : ""}).`
-                  : `- Posisi & perilaku Timer (${durasi} menit): tampilkan countdown 'Sisa Waktu : HH:MM:SS' di kapsul kanan atas kartu soal (tabular-nums; mulai berjalan saat klik opsi pertama dan tetap terlihat rapi di HP maupun desktop).`
-              ]
-            : [
-                `- Heading (tampilkan baris judul ini saja tanpa badge tahun ajaran atau subjudul terpisah): ${interpolateTokens(headingStandar)}.`,
-                `- Menu & navigasi interaktif: ${menuStandar}.`,
-                "  * Penulisan label tombol counter & Peta WAJIB ringkas:",
-                "    - Tombol penghitung progres soal HANYA menampilkan angka saja TANPA kata 'Terjawab' (misalnya '0/5' atau '0/50', dan berubah menjadi '3/5' saat 3 soal terisi).",
-                "    - Tombol Peta soal WAJIB ditulis 'Peta ([Awal]–[Akhir])' tanpa kata 'Nomor', menyesuaikan konteks rentang nomor soal pada halaman (misalnya 'Peta (46-50)' untuk 5 soal nomor 46–50, atau 'Peta (1–50)' untuk 50 soal).",
-                ...(/peta/i.test(menuStandar)
-                  ? [
-                      "  * Kotak/panel Peta wajib dilengkapi tombol tanda '✕' di pojok kanan atas untuk menutup panel secara manual, serta auto-close otomatis menutup kembali setelah 6 detik sejak dibuka (gunakan clearTimeout saat ditutup manual, diklik nomor, atau dibuka ulang agar timer tidak bentrok)."
-                    ]
-                  : []),
-                ...(headerAutoHidePeta
-                  ? [
-                      "- Perilaku Auto-Hide Panel Header Saat Scroll Down (Default Aktif):",
-                      "  * Jadikan panel header sticky/fixed di atas layar, namun saat siswa menggulir halaman ke bawah (scroll down, mis. window.scrollY > 60px), panel header OTOMATIS menyusut/auto-hide (menyembunyikan judul, subjudul, badge, tombol angka '0/N', tombol 'Selesai & Koreksi Semua', 'A-/A/A+', pemilih tema, dan baris 'Reset'/timer atas) sehingga hanya menyisakan 1 BARIS TIPIS SAJA yang berisi tombol 'Peta ([Awal]–[Akhir])' (mis. 'Peta (46-50)').",
-                      "  * Ketika siswa menekan tombol 'Peta ([Awal]–[Akhir])' saat header dalam keadaan tersembunyi/menyusut, panel header penuh LANGSUNG MUNCUL KEMBALI (bersamaan dengan membuka/toggle kotak Peta soal), dan tetap muncul rapi sampai siswa menutup/menggulir halaman lebih lanjut; saat scroll kembali ke posisi paling atas (<= 30px), header penuh juga tampil normal."
-                    ]
-                  : []),
-                modePeruntukanSoal === "real_exam"
-                  ? `- Posisi & label Timer (${durasi} menit): gunakan label 'WAKTU' (bukan 'TIME LEFT') pada kotak mengambang posisi default bottom-center yang dapat digeser (padding-bottom cukup agar tidak menutupi soal terbawah, tanpa margin kosong kanan)${realExamStrictLock ? ", mulai berjalan saat opsi soal pertama dipilih pada Tahap 2" : ""}.`
-                  : `- Timer (${durasi} menit): ${timerStandar}. Pastikan tulisan label pada kotak timer mengambang WAJIB memakai kata 'WAKTU' (bukan 'TIME LEFT').`
-              ]),
-          ...(modePeruntukanSoal !== "real_exam" && effectiveShopeeUrl
-            ? [
-                `- ATURAN TERPADU AFFILIATE SHOPEE & VARIABEL afclick PER HALAMAN (${effectiveShopeeUrl}):`,
-                `  * Simpan URL affiliate pada satu konstanta JS: const SHOPEE_AFFILIATE_URL = "${effectiveShopeeUrl}";`,
-                "  * Buat key localStorage unik khusus untuk halaman paket soal itu agar variabel afclick TIDAK PERNAH bercampur dengan halaman paket soal lainnya di domain yang sama: const AF_PAGE_KEY = 'afclick_' + encodeURIComponent(location.pathname + location.search); (baca saat muat: let afclick = localStorage.getItem(AF_PAGE_KEY) === '1' ? 1 : 0;).",
-                "  * Buat satu fungsi pembantu terpusat, misalnya triggerShopeeAffiliateOnce(triggerSource, skipWindowOpen = false): jika afclick !== 1, kirim event pelacakan ke Google Tag Manager terlebih dahulu lewat window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'shopee_affiliate_click', trigger_source: triggerSource, affiliate_url: SHOPEE_AFFILIATE_URL, page_host: location.hostname, page_path: location.pathname, page_url: location.origin + location.pathname }); lalu buka SHOPEE_AFFILIATE_URL di tab baru jika !skipWindowOpen (window.open(SHOPEE_AFFILIATE_URL, '_blank', 'noopener,noreferrer')) agar halaman kuis & pembahasan tetap terbuka, kemudian SEGERA simpan localStorage.setItem(AF_PAGE_KEY, '1'); afclick = 1; dan nonaktifkan/bersihkan seluruh pemicu tautan Shopee di halaman ini supaya klik berikutnya TIDAK lagi membuka Shopee (penggunaan location.hostname & location.pathname menjaga pelacakan tetap portabel di https://latihanonline.github.io/ maupun URL/domain lain di masa depan).",
-                "  * DAFTAR PEMICU TAB BARU SHOPEE (HANYA JIKA afclick != 1):",
-                "    1) Tombol angka progress pengerjaan (mis. '0/50' atau '4/50'): jika diklik dan afclick != 1, panggil triggerShopeeAffiliateOnce('tombol_progress') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1.",
-                "    2) Tulisan 'WAKTU' pada movable timer (menggantikan 'TIME LEFT'): jadikan kata 'WAKTU' dapat diklik (tanpa mengganggu fungsi drag geser timer maupun tombol Jeda/Lanjut/Off); jika kata 'WAKTU' diklik dan afclick != 1, panggil triggerShopeeAffiliateOnce('label_waktu') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1.",
-                "    3) Kotak 'Rekapitulasi Hasil Latihan' (kartu display skor akhir / Benar Penuh / Kurang Tepat / Salah/Kosong): jika diklik di bagian mana pun dari kotak Rekapitulasi tersebut dan afclick != 1, panggil triggerShopeeAffiliateOnce('kotak_rekapitulasi') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1.",
-                "    4) Tombol 'Reset Semua Jawaban' saat angka timer masih utuh belum berkurang waktunya (remainingSeconds === INITIAL_DURATION_SECONDS): jika diklik saat waktu belum berkurang dan afclick != 1, panggil triggerShopeeAffiliateOnce('reset_timer_utuh') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1 (jika waktu sudah berkurang atau afclick == 1, jalankan reset normal saja tanpa membuka Shopee).",
-                ...(clickOutStatTracker
-                  ? [
-                      "  * INTEGRASI JALUR 1 CLICKOUTSTAT (data-position): Pada seluruh tautan/tombol pemicu Shopee (maupun tautan/tombol affiliate langsung atau wadah blok rekomendasinya), WAJIB sertakan atribut data-position='<posisi_snake_case>' (mis. atas_tombol_progress, atas_label_waktu, tengah_tombol_cek, tengah_kotak_pembahasan, bawah_kotak_rekapitulasi, atas_tombol_reset) — JANGAN ubah/hapus logika afclick dan JANGAN menaruh data-position pada tombol soal ujian atau kontainer raksasa <main>/<body>."
-                    ]
-                  : [])
-              ]
-            : []),
-          ...(modePeruntukanSoal !== "real_exam" && tombolCekPerSoal
-            ? [
-                "- Tombol CEK di Akhir Tiap Soal (Mode Ganda: Per-Nomor & Akhir Paket):",
-                "  * Di bagian bawah/akhir setiap kartu soal, sediakan tombol compact bertuliskan 'CEK' (mis. di area footer kartu soal) sebagai alternatif instan bagi siswa yang tidak betah menunggu sampai seluruh soal selesai.",
-                ...(effectiveShopeeUrl
-                  ? [
-                      "  * Saat tombol 'CEK' pada Soal Nomor X diklik dan nomor X BELUM dijawab:",
-                      "    - Tampilkan pesan 'Silakan pilih atau lengkapi jawaban Soal X terlebih dahulu.' dengan efek BERKEDIP (CSS @keyframes blinkAlert / animasi kedip yang jelas namun tetap terbaca) agar user paham mekanismenya harus berusaha menjawab dahulu (isChecked tetap false dan jangan membocorkan kunci).",
-                      "    - JIKA afclick != 1: panggil triggerShopeeAffiliateOnce('cek_belum_jawab') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1 di localStorage halaman ini (setelah afclick == 1, klik CEK saat belum menjawab hanya menampilkan teks berkedip tanpa membuka Shopee).",
-                      "  * Saat tombol 'CEK' pada Soal Nomor X diklik dan sudah dijawab (isChecked === false):",
-                      "    - Langsung set isChecked = true untuk soal nomor X, tampilkan status Benar hijau / Salah atau Kurang Tepat merah, kunci jawaban, serta pembahasan lengkap + analisis opsi lainnya tepat di bawah soal nomor X, lalu perbarui warna status nomor X di kotak Peta dan hitungan skor berjalan (tanpa mengoreksi soal lain dan tanpa menghentikan timer).",
-                      `    - Jika afclick != 1: ubah tombol 'CEK' pada soal nomor X tersebut menjadi tombol/tautan eksternal <a href="${effectiveShopeeUrl}" target="_blank" rel="noopener noreferrer"> agar halaman pembahasan tetap terbuka di tab asal saat diklik; ketika user mengeklik tautan tersebut, panggil triggerShopeeAffiliateOnce('cek_tautan_setelah_bahas', true) untuk mengirim event dataLayer dan menyimpan afclick = 1 di localStorage halaman ini lalu seketika nonaktifkan seluruh tombol 'CEK' yang berstatus isChecked = true (hapus tautan eksternal Shopee, beri disabled / aria-disabled='true' / pointer-events: none) sehingga diklik lagi tidak merespon.`,
-                      "    - Jika afclick == 1: tombol 'CEK' TIDAK LAGI menjadi tautan eksternal Shopee — pada soal yang sudah isChecked = true tombol tidak merespon sama sekali jika diklik, sedangkan pada soal baru yang belum dicek klik pertama hanya membuka pembahasan (isChecked = true) lalu tombolnya langsung nonaktif.",
-                      "  * Klik pada Kotak Pembahasan / Analisis Opsi setelah klik 'CEK':",
-                      "    - Apabila user mengeklik bagian mana saja di dalam kotak Pembahasan / Analisis Opsi/Pernyataan Lainnya pada soal yang sudah di-'CEK' dan afclick != 1: panggil triggerShopeeAffiliateOnce('kotak_pembahasan') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1 di localStorage halaman ini (setelah afclick == 1, kotak pembahasan tidak lagi membuka Shopee saat diklik agar nyaman dibaca/disalin)."
-                    ]
-                  : [
-                      "  * Saat tombol 'CEK' pada Soal Nomor X diklik dan nomor X BELUM dijawab: tampilkan pesan berkedip (blinking) 'Silakan pilih atau lengkapi jawaban Soal X terlebih dahulu.' tanpa membocorkan kunci (isChecked tetap false).",
-                      "  * Saat tombol 'CEK' pada Soal Nomor X diklik dan sudah dijawab: set isChecked = true lalu langsung koreksi Soal Nomor X itu saja (tampilkan status Benar hijau / Salah atau Kurang Tepat merah, kunci jawaban, serta pembahasan lengkapnya tepat di bawah soal nomor X), perbarui warna status nomor X di kotak Peta dan hitungan skor berjalan, tanpa mengoreksi soal lain dan tanpa menghentikan timer; setelah dicek, nonaktifkan tombol 'CEK' pada nomor tersebut."
-                    ]),
-                "  * Tetap pertahankan tombol global 'Selesai & Koreksi Semua' di bar atas agar siswa yang sabar menyelesaikan seluruh paket tetap bisa melihat rekap nilai total dan seluruh pembahasan sekaligus di akhir."
-              ]
-            : []),
-          ...(pembahasanSemuaOpsi
-            ? [
-                "- Pembahasan Wajib Kunci Benar & Setiap Opsi yang Bukan Jawaban Benar:",
-                "  * Pada pembahasan setiap soal (baik saat klik 'CEK' maupun saat klik 'Selesai & Koreksi Semua'), JANGAN hanya membahas opsi yang benar.",
-                "  * Wajib uraikan alasan mengapa jawaban kunci benar, DAN wajib berikan penjelasan satu per satu untuk setiap opsi lain yang BUKAN jawaban benar (misalnya Opsi A, B, C, D/E yang keliru) mengapa opsi tersebut tidak dapat diterima sebagai jawaban soal tersebut.",
-                `  * Jika pada pertanyaan atau opsi jawaban terdapat istilah teknis/ilmiah/asing yang berpotensi tidak dipahami siswa maupun orang tua, sertakan penjelasan singkat makna istilah tersebut dengan bahasa sederhana sesuai tingkat ${kelas}.`
-              ]
-            : []),
-          ...((googleAiOpsi || googleAiSoal) && !(modePeruntukanSoal === "real_exam" && hasilRealExam === "announcement_only")
-            ? [
-                (googleForceUdm50
-                  ? "- Tautan Simbol Logo 'G' Google Search Mode AI (Parameter udm=50)"
-                  : "- Tautan Simbol Logo 'G' Google Search AI Overview (Bebas Alert Konfirmasi Keamanan udm=50 — Agar Siswa Bisa Tanya Google Terlebih Dahulu)") +
-                  (modePeruntukanSoal === "real_exam" ? " — HANYA AKTIF DI LAYAR PEMBAHASAN PASCA-SUBMIT (NONAKTIF/TERSEMBUNYI SELAMA UJIAN):" : ":"),
-                ...(googleForceUdm50
-                  ? []
-                  : [
-                      "  * ATURAN URL ANTI-ALERT WAJIB: Gunakan format URL standar https://www.google.com/search?q=ENCODE_CUSTOM_QUERY (DILARANG KERAS menyertakan parameter udm=50 pada href!). Parameter udm=50 dari link eksternal memicu dialog blokir/alert Google 'Continue with this search? Malicious queries could result in unsafe or harmful actions'; sedangkan URL standar ?q=... langsung terbuka normal di tab baru tanpa popup peringatan dan tetap menampilkan Ringkasan AI (AI Overview) beserta bilah 'Ask anything' di Google."
-                    ]),
-                ...(customQueryAudiens
-                  ? [
-                      `  * ATURAN CUSTOM QUERY AI OVERVIEW SESUAI PROFIL AUDIENS (${mapel} — ${kelas}, Jenjang Terdeteksi: ${jenjangLevel}):`,
-                      "    - JANGAN menaruh topik mentah begitu saja ke parameter q=. Agar penjelasan AI Overview Google maupun bilah 'Ask anything' di bawahnya selaras dengan tingkat kognitif siswa, WAJIB sisipkan frasa penjelas target audiens & gaya bahasa secara eksplisit di dalam teks query pencarian q= pada SETIAP tombol G (baik pertanyaan maupun tiap opsi jawaban).",
-                      `    - Pola wajib untuk konfigurasi aktif (${mapel}, ${kelas}): gunakan format "${customQueryPattern}" (sudah di-encode dengan encodeURIComponent) untuk ${customQueryGoal}.`,
-                      "    - Panduan modifikasi kata kunci berdasarkan jenjang (sesuaikan otomatis jika kisi-kisi meng-override jenjang):",
-                      "      1) Jenjang SD (mis. Kelas 3 SD): gunakan pola 'jelaskan untuk anak [Kelas SD] kenapa/apa [inti topik]' (cth: 'jelaskan untuk anak SD Kelas 3 kenapa kantong belanja kain menurunkan emisi gas rumah kaca') -> memicu bahasa konkret, analogi sederhana, dan kalimat pendek.",
-                      "      2) Jenjang SMP (mis. Kelas 8 SMP): gunakan pola 'materi [Mapel] [Kelas SMP] [inti topik]' (cth: 'materi IPA SMP Kelas 8 kantong belanja kain menurunkan emisi gas rumah kaca') -> memicu konsep sebab-akibat, dampak lingkungan/nyata, dan istilah dasar.",
-                      "      3) Jenjang SMA/MA/SMK: gunakan pola 'analisis [inti topik] untuk [Mapel] [Jenjang SMA]' (cth: 'analisis siklus hidup kantong belanja kain dan emisi gas rumah kaca untuk SMA') -> memunculkan data kuantitatif, perbandingan konsep/dampak, dan istilah ilmiah."
-                    ]
-                  : []),
-                ...(googleAiSoal
-                  ? [
-                      `  * PADA SETIAP PERTANYAAN: di baris terakhir teks pertanyaan, tepat di sisi paling kanan dekat tepi kanan kotak/halaman, tampilkan ikon logo huruf 'G' Google Search 4 warna (pakai inline SVG kecil 18x18px–20x20px agar ringan & tidak pernah broken image) sebagai elemen tautan <a href="https://www.google.com/search?${googleForceUdm50 ? "udm=50&" : ""}q=ENCODE_CUSTOM_QUERY_PERTANYAAN" target="_blank" rel="nofollow noopener noreferrer" title="Cari penjelasan AI Overview Google untuk ${kelas}">.`,
-                      `  * Parameter query string q wajib berisi custom query yang sudah dimodifikasi dengan profil ${mapel} ${kelas} + inti pertanyaan nomor tersebut (ringkas, bersih tanpa tanda kutip berlebih, sudah di-encode dengan encodeURIComponent, bukan kosong) agar siswa langsung mendapat penjelasan AI Overview sesuai level ${kelas}.`
-                    ]
-                  : []),
-                ...(googleAiOpsi
-                  ? [
-                      `  * PADA SETIAP OPSI JAWABAN (A, B, C, D/E, termasuk pernyataan PGK/B-S): di baris terakhir tiap opsi jawaban, tepat di sisi paling kanan dekat tepi kanan kotak opsi/halaman, tampilkan ikon logo huruf 'G' Google Search 4 warna (inline SVG kecil 18x18px–20x20px) sebagai elemen tautan <a href="https://www.google.com/search?${googleForceUdm50 ? "udm=50&" : ""}q=ENCODE_CUSTOM_QUERY_OPSI" target="_blank" rel="nofollow noopener noreferrer" title="Cari penjelasan AI Overview Google tentang opsi ini untuk ${kelas}">.`,
-                      `  * Parameter query string q wajib berisi custom query yang sudah dimodifikasi dengan profil ${mapel} ${kelas} + inti/istilah kunci dari teks opsi jawaban huruf tersebut (tanpa huruf label 'A.'/'B.', ringkas dan bersih tanpa tanda kutip berlebih, sudah di-encode dengan encodeURIComponent). WAJIB pasang event.stopPropagation() pada klik tautan 'G' agar ketika siswa mengeklik logo Google di dalam kotak opsi, tab Google terbuka tanpa ikut memilih/mengubah pilihan jawaban siswa.`
-                    ]
-                  : []),
-                "  * Tata letak ikon 'G': posisikan rapi di baris terakhir rata kanan (mis. baris/flex sejajar di ujung kanan bawah atau inline-flex dengan margin-left: auto pada baris terakhir), mudah disentuh di HP (min area sentuh ~28-32px tanpa melebar keluar kartu), tetap kontras di semua tema terang/gelap (boleh beri lingkaran putih tipis berbingkai halus di belakang logo G), dan sembunyikan ikon 'G' saat dicetak A4 (@media print { display: none })."
-              ]
-            : []),
-          ...(analitikPascaUjian
-            ? [
-                "- LAPORAN EVALUASI & ANALITIK PASCA-UJIAN (WAJIB TERINTEGRASI):",
-                "  1) Ringkasan Hasil & Daftar Nomor per Status:",
-                "     * Pastikan fungsi buildPostExamAnalyticsReport() menghitung dan mengelompokkan hasil secara lengkap:",
-                "       - Skor Total (jumlah benar dari total soal, persentase nilai 0–100%, serta rincian identitas peserta dari EXAM_PARTICIPANT_PAYLOAD bila tersedia).",
-                "       - Daftar nomor soal dikelompokkan tegas ke dalam 3 status terpisah: Nomor Benar ([...]), Nomor Salah ([...]), dan Tidak Dijawab ([...]).",
-                "  2) Analitik Waktu Pengerjaan (Total & Per Nomor dengan performance.now()):",
-                "     * Catat waktu mulai tiap soal saat soal tampil/aktif (activeQuestionStartMs = performance.now()) dan akumulasikan durasi aktif ke questionDurationsMs[no] saat soal ditinggalkan, berpindah nomor, atau ujian disubmit.",
-                "     * WAJIB jeda hitungan waktu secara otomatis ketika tab/halaman tidak aktif atau tersembunyi (event visibilitychange saat document.visibilityState === 'hidden', serta lanjutkan saat 'visible') agar durasi per nomor tetap akurat dan JANGAN pernah membocorkan kunci jawaban selama ujian berlangsung.",
-                "     * Sediakan helper formatDurationMinSec(ms) berformat menit & detik (contoh: '42m 18d' untuk total durasi dan '02m 15d' untuk durasi per nomor).",
-                "     * Tampilkan Total Durasi Pengerjaan serta tabel/daftar Durasi Pengerjaan per Nomor (XXm XXd) lengkap dengan penanda otomatis:",
-                "       - Nomor Terlama Dikerjakan: tandai soal dengan durasi aktif tertinggi (jelaskan indikatornya sebagai soal sulit, butuh analisis lebih panjang, atau memakan waktu berlebih).",
-                "       - Nomor yang Dilewati / Diskip: tandai soal yang tidak terjawab/dikosongkan atau pernah dikunjungi lalu ditinggalkan tanpa jawaban (sertakan catatan diagnostik bahwa hal ini dapat menandakan lupa materi, belum menguasai konsep, atau manajemen waktu yang kurang teratur saat ujian).",
-                "  3) Kesimpulan Rekomendasi Perbaikan Topik:",
-                "     * Setiap item pada array QUESTIONS WAJIB memiliki properti metadata topic / indikator / kategori (diambil langsung dari bab/indikator kisi-kisi).",
-                "     * Agregasikan performa per topik/bab/indikator (jumlah soal, benar, salah, tidak dijawab, persentase ketepatan, serta total & rata-rata durasi pengerjaan).",
-                "     * Tampilkan blok 'Kesimpulan Topik yang Perlu Diperbaiki' yang mengurutkan topik dari tingkat ketepatan terendah, jumlah salah/tidak dijawab terbanyak, dan rata-rata/total waktu pengerjaan terlama, lengkap dengan saran belajar singkat yang actionable bagi peserta.",
-                ...(modePeruntukanSoal === "real_exam" && hasilRealExam === "announcement_only"
-                  ? [
-                      "     * CATATAN MODE PENGUMUMAN RESMI: Karena opsi hasil pasca-submit disetel menyembunyikan skor dari layar peserta, tetap hitung dan simpan seluruh objek Laporan Evaluasi & Analitik Pasca-Ujian di atas ke payload JSON/SQLite (buildSqliteSubmissionPayload()), sementara layar peserta hanya menampilkan pengumuman resmi."
-                    ]
-                  : [
-                      "     * TAMPILAN LAPORAN VISUAL: Render kartu/panel 'Laporan Evaluasi & Analitik Pasca-Ujian' ini secara lengkap dan responsif (serta bersih saat cetak A4) pada halaman hasil akhir setelah peserta submit atau waktu habis."
-                    ])
-              ]
-            : []),
-          ...(disclaimerMode !== "none" && disclaimerTeks
-            ? [
-                "- Disclaimer Kecil Soal Buatan AI & Kontak Koreksi:",
-                ...(disclaimerMode === "top"
-                  ? [
-                      `  * Tampilkan catatan disclaimer berukuran kecil dan halus (font-size 12px–13px, opacity/kontras lembut sesuai tema aktif, tidak mencolok/tidak mengganggu fokus baca) tepat di bawah header / di atas kartu soal pertama dengan isi: "${disclaimerTeks}".`
-                    ]
-                  : disclaimerMode === "bottom"
-                  ? [
-                      `  * Tampilkan catatan disclaimer berukuran kecil dan halus (font-size 12px–13px, rata tengah/kiri rapi, kontras aman di semua tema) di bagian footer paling bawah halaman setelah kartu soal terakhir (di atas ruang padding timer) dengan isi: "${disclaimerTeks}".`
-                    ]
-                  : disclaimerMode === "both"
-                  ? [
-                      `  * Tampilkan catatan disclaimer kecil (12px–13px) di bawah header / atas soal pertama DAN ulangi secara rapi sebagai catatan kaki di bagian bawah setelah soal terakhir dengan isi: "${disclaimerTeks}".`
-                    ]
-                  : [
-                      `  * Tampilkan strip/baris disclaimer sangat tipis dan hemat ruang (12px, menyatu rapi di bagian atas kartu soal pertama) agar tidak menambah tinggi header, dengan isi: "${disclaimerTeks}".`
-                    ]),
-                "  * Pastikan teks disclaimer tetap jelas terbaca pada mode terang maupun mode gelap serta boleh menampilkan nomor/kontak Pak @proyek sebagai tautan rapi atau teks biasa."
-              ]
-            : []),
-          ...(footerHalamanSoal
-            ? [
-                "- Baris Terbawah Setiap Halaman Soal (Footer Layar Wajib — Semua Mode & Semua Tampilan):",
-                `  * Di baris paling bawah setiap halaman soal — BAIK pada Mode Simulasi Real Ujian MAUPUN Mode Latihan Sebelum Ujian, serta BAIK dalam format tampilan 1 layar 1 soal MAUPUN 1 layar full soal — WAJIB tampilkan footer halaman (<footer class="page-bottom-footer">) dengan teks persis: "${interpolateTokens(footerHalamanSoal)}"`,
-                "  * Posisikan footer ini rapi di baris paling bawah konten (setelah soal/navigasi panah/rekapitulasi/pengumuman, tetap berada di atas ruang padding bawah agar tidak tertutup kotak WAKTU bottom-center), ukuran font 12px–13px, rata tengah, dengan kontras warna yang jelas di semua tema."
-              ]
-            : []),
-          "",
-          ...designLines,
-          "",
-          "TATA LETAK, AKSESIBILITAS & KONTROL KUALITAS:",
-          `- Tata letak & cetak A4: ${layoutAkses}.`,
-          ...(printWatermarkOn
-            ? (() => {
-                const resolvedHeaderRaw = interpolateTokens(printWatermarkHeader);
-                const resolvedFooterRaw = interpolateTokens(printWatermarkFooter);
-                const useFallbackBoth = !resolvedHeaderRaw && !resolvedFooterRaw;
-                const hdrTxt = resolvedHeaderRaw || (useFallbackBoth ? "[ISI TEKS WATERMARK HEADER KAMU DI SINI]" : "");
-                const ftrTxt = resolvedFooterRaw || (useFallbackBoth ? "[ISI TEKS WATERMARK FOOTER KAMU DI SINI]" : "");
-                return [
-                  "- KONFIGURASI CSS KHUSUS PRINT (@media print & @page) — CUSTOM PRINTING WATERMARK HEADER & FOOTER (CTRL+P / SAVE AS PDF):",
-                  "  * Manipulasi Header & Footer Bawaan Browser + Anti-Tumpang-Tindih:",
-                  "    - Atur @page { size: A4; margin: 20mm 14mm 20mm 14mm; } agar halaman cetak bersih dan memiliki ruang aman di sisi atas dan bawah tiap halaman.",
-                  "    - Gunakan teknik running header & running footer yang HANYA muncul saat @media print (di layar biasa WAJIB display: none;): pasang elemen .print-watermark-header (position: fixed; top: 0; left: 0; right: 0;) dan .print-watermark-footer (position: fixed; bottom: 0; left: 0; right: 0;), SERTA bungkus area soal di dalam struktur spacer cetak (misalnya wrapper tabel cetak dengan <thead>/<tfoot> ber-height aman ~12mm–14mm di @media print, atau margin/padding aman yang sinkron dengan @page) sehingga header & footer kustom muncul rapi di awal & akhir SETIAP halaman tanpa pernah menimpa teks soal di halaman 1, 2, dst.",
-                  ...(hdrTxt
-                    ? [
-                        `  * Custom Watermark Header (Awal Setiap Halaman):`,
-                        `    - Tampilkan teks persis: "${hdrTxt}"`,
-                        `    - Posisi: text-align: ${printWatermarkHeaderAlign}; di bagian paling atas setiap halaman cetak, ukuran font kecil rapi 10px–11px, warna abu-abu gelap/redup (#475569 / #64748b) agar tidak mengganggu keterbacaan soal, dengan garis pembatas tipis di bawahnya (border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;).`
-                      ]
-                    : []),
-                  ...(ftrTxt
-                    ? [
-                        `  * Custom Watermark Footer (Akhir Setiap Halaman):`,
-                        `    - Tampilkan teks persis: "${ftrTxt}"`,
-                        `    - Posisi: text-align: ${printWatermarkFooterAlign}; di bagian paling bawah setiap halaman cetak, ukuran font kecil senada 10px–11px, warna abu-abu gelap/redup (#475569 / #64748b), dengan garis pembatas tipis di atasnya (border-top: 1px solid #cbd5e1; padding-top: 4px;).`
-                      ]
-                    : []),
-                  "  * Jaga Tata Letak Soal Saat Cetak: WAJIB terapkan break-inside: avoid; page-break-inside: avoid; pada setiap kotak soal (.q-card) serta elemen tabel/gambar/pembahasan agar tidak ada satu pun soal yang terpotong di tengah-tengah saat berpindah halaman. Sembunyikan pula floating timer, tombol CEK, ikon G, tombol navigasi peta/tema/font di @media print dan paksa latar putih & teks hitam kontras agar hasil PDF bersih."
-                ];
-              })()
-            : []),
-          `- Aturan penulisan sintaks/simbol (Prioritas Alternatif Unicode): ${aturanSimbol || "Prioritaskan karakter Unicode bersih (° ∠ √ π × ÷ ± ≈ ≠ ≤ ≥ ² ³ ₁ ₂ → ⇒) sebagai alternatif utama penulisan sintaks/simbol rumus agar terbaca universal tanpa sintaks LaTeX mentah."}.`,
-          `- Gambar ilustrasi & hotlinking (GitHub Pages): ${gambarIlustrasi}`,
-          ...(svgMitigasiStrict
-            ? (() => {
-                const assetDirDisplay = assetDomainPathRaw
-                  ? assetDomainPathRaw
-                  : getDefaultAssetDomainPath();
-                const assetImgSrcExample = `${assetDirDisplay.endsWith("/") ? assetDirDisplay : assetDirDisplay + "/"}nama-file.png`;
-                if (!isQuantitativeOrVisual) {
-                  return [
-                    "",
-                    `CATATAN RINGKAS SVG & ASET GAMBAR (KONDISIONAL — MAPEL ${mapel.toUpperCase()}):`,
-                    `- Abaikan aturan teknis gambar/diagram <svg> apabila seluruh soal ${mapel} berbasis teks/wacana murni. Hanya jika ada butir di kisi-kisi yang membutuhkan ilustrasi/diagram <svg>, pastikan proporsi, label (min 14px, viewBox proporsional tanpa terpotong), dan kontras warna akurat (hitung koordinat via JS helper bila perlu).`,
-                    `- Untuk gambar kompleks yang tidak cocok digambar dengan SVG, sertakan URL sumber untuk diunduh dan simpan secara lokal di direktori ${assetDirDisplay} dengan tag <img src="${assetImgSrcExample}" alt="[deskripsi gambar]" style="max-width:100%;height:auto;border-radius:8px;"> (jangan hotlink liar di produksi).`
-                  ];
-                }
-                return [
-                  "",
-                  `PERINGATAN & ATURAN MITIGASI KELEMAHAN SVG (WAJIB DIPATUHI HANYA JIKA MENGHASILKAN <svg> PADA SOAL ${mapel.toUpperCase()}):`,
-                  "- Dalam menghasilkan gambar/diagram menggunakan <svg>, hindari 5 kesalahan fatal berikut:",
-                  "  1. Sudut & kemiringan garis tidak sesuai derajat soal (misalnya tertulis 30° atau 60°, tetapi sudut visualnya meleset atau label bertabrakan dengan garis).",
-                  "  2. Proyeksi bangun ruang 3D (kubus, balok, prisma, limas, tabung, kerucut) meleset di titik sudut atau garis putus-putus bagian dalam tidak presisi.",
-                  "  3. Kurva fungsi/parabola tidak memotong sumbu X/Y sesuai persamaan soal jika koordinatnya dikarang manual.",
-                  "  4. Label huruf titik sudut atau angka ukuran saling tumpang tindih (overlapping), terpotong batas viewBox, atau ukuran font terlalu kecil sehingga sulit dibaca di layar HP.",
-                  "  5. Skala proporsi antar sisi tidak masuk akal (misalnya panjang 12 cm dan lebar 2 cm digambar hampir sama panjang).",
-                  "- Untuk memitigasi seluruh kelemahan tersebut, terapkan standar teknis berikut di dalam kode HTML:",
-                  `  * Hitung Koordinat via JavaScript Helper: untuk diagram Kartesius, grafik fungsi, bangun datar berskala, pola titik (dot pattern), atau bangun ruang 3D sederhana, tulis fungsi JS kecil di dalam <${"script"}> yang menghitung titik koordinat secara matematis dan merendernya ke elemen <svg>, bukan mengarang angka koordinat mentah satu per satu.`,
-                  '  * Standar viewBox & Tipografi: setiap <svg> wajib memakai viewBox="0 0 400 260" (atau rasio serupa yang proporsional), memberi padding aman di sekeliling gambar agar label tidak terpotong, serta memakai ukuran teks minimal 14px–16px dengan kontras jelas agar nyaman dibaca di HP maupun desktop.',
-                  "  * Sinkronisasi Angka & Sudut: pastikan seluruh angka, satuan (cm, m, °, dll.), dan label pada teks soal, pilihan ganda, pembahasan, serta elemen visual benar-benar sinkron.",
-                  "- ATURAN ASET EKSTERNAL (UNTUK GAMBAR KOMPLEKS):",
-                  "  * Jika ada soal yang membutuhkan gambar sangat kompleks (seperti irisan bangun ruang rumit, denah berskala detail, atau ilustrasi konteks soal cerita yang rawan meleset jika digambar lewat SVG), JANGAN mengandalkan hotlink eksternal liar secara langsung di produksi akhir. Sebagai gantinya:",
-                  "    - Sertakan URL sumber aset eksternal yang relevan untuk diunduh secara manual.",
-                  `    - Arahkan penempatan aset tersebut agar diunduh dan disimpan ke dalam repositori GitHub / path domain milik sendiri di bawah direktori: ${assetDirDisplay}`,
-                  `    - Pada kode HTML soal tersebut, pasang tag <img src="${assetImgSrcExample}" alt="[deskripsi gambar ringkas]" style="max-width:100%;height:auto;border-radius:8px;"> dan sertakan catatan daftar URL asal yang perlu diunduh serta nama file tujuan di path domain/repositori tersebut.`
-                ];
-              })()
-            : []),
-          ...(ghRawImages
-            ? (() => {
-                const { baseUrl, cleanExt, cleanSlug, subfolder: effectiveGhSubfolder, mapelFolderSlug, forcedHtmlFilename } = getGhRawParts({
-                  ghUser,
-                  ghRepo,
-                  ghBranch,
-                  ghSubfolder,
-                  ghFolderSlug,
-                  ghImgExt,
-                  mapel,
-                  kelas,
-                  peruntukan,
-                  tahun
-                });
-                const sampleImgUrl1 = `${baseUrl}/1.${cleanExt}`;
-                const sampleImgTag1 = `<img data-zoomable='true' style='width:100%;max-width:100%;height:auto;display:block;border-radius:10px;cursor:zoom-in;margin:8px 0 12px 0;' src='${sampleImgUrl1}' alt='Ilustrasi Soal ${mapel} 1'>`;
-                const sampleTopicTag = `<img data-zoomable='true' style='width:100%;max-width:100%;height:auto;display:block;border-radius:10px;cursor:zoom-in;margin:8px 0 12px 0;' src='${baseUrl}/[nama-topik-soal-nomor-N].${cleanExt}' alt='Ilustrasi Soal ${mapel}'>`;
-                if (ghImageSupplyMode === "no_image_yet") {
-                  return [
-                    "",
-                    `ATURAN PENAMAAN FILE & STATUS ASET GAMBAR (${mapel.toUpperCase()} — ${kelas}):`,
-                    `- NAMA FILE OUTPUT WAJIB (FORCED): File HTML hasil kerjamu untuk paket ${mapel} (${kelas}) WAJIB diberi nama PERSIS "${forcedHtmlFilename}" (diambil dari isian Subfolder Nama File tanpa ekstensi + ".html", jangan diubah menjadi nama lain).`,
-                    `- STATUS KESIAPAN FILE GAMBAR = BELUM ADA FILE GAMBAR / PAKET TEKS MURNI:`,
-                    `  * User BELUM menyiapkan atau mengunggah file gambar bernomor (1.${cleanExt}..N.${cleanExt}) maupun file gambar topik ke folder GitHub (${effectiveGhSubfolder}/${cleanSlug}/).`,
-                    `  * OLEH KARENA ITU: DILARANG KERAS menyisipkan tag <img src="${baseUrl}/{N}.${cleanExt}"> atau mengarang URL gambar .${cleanExt} yang tidak pernah diberitahukan ketersediaannya oleh user ke dalam QUESTIONS[].stimulus!`,
-                    `  * Susun seluruh soal ${mapel} sebagai wacana/teks murni (atau gunakan inline SVG sederhana hanya jika indikator kisi-kisi benar-benar mewajibkan diagram).`
-                  ];
-                }
-                if (ghImageSupplyMode === "named_topic_list") {
-                  return [
-                    "",
-                    `ATURAN SUPPLY GAMBAR BERNAMA TOPIK KE GITHUB REPO (${mapel.toUpperCase()} — ${kelas}):`,
-                    `- NAMA FILE OUTPUT WAJIB (FORCED): File HTML hasil kerjamu untuk paket ${mapel} (${kelas}) WAJIB diberi nama PERSIS "${forcedHtmlFilename}" (diambil persis dari Subfolder Nama File + ".html").`,
-                    `- Struktur target GitHub Raw aktif: Akun="${ghUser || DEFAULT_GH_USER}", Repo="${ghRepo || DEFAULT_GH_REPO}", Branch="${ghBranch || DEFAULT_GH_BRANCH}", Folder Mapel="${mapelFolderSlug}", Subfolder="${effectiveGhSubfolder}", Paket="${cleanSlug}", Ekstensi="${cleanExt}".`,
-                    `- Basis URL Raw Gambar: ${baseUrl}/[nama-file-persis-dari-daftar-user].${cleanExt}`,
-                    "- ATURAN ANTI-BROKEN IMAGE & SOAL TEKS MURNI (WAJIB):",
-                    `  1. Tag ${sampleTopicTag} HANYA boleh disisipkan pada nomor soal N yang memang memiliki file gambar sesuai daftar nama file (mis. nama-topik-soal-nomor-1-2-3.${cleanExt}) yang secara eksplisit saya berikan lewat prompt, file .txt, atau screenshot .jpg.`,
-                    `  2. Untuk soal berbasis teks/wacana murni tanpa gambar (mis. soal pemahaman bacaan ${mapel}) atau nomor yang TIDAK memiliki file gambar pada daftar dari user, DILARANG KERAS memaksakan tag <img> atau mengarang nama file .${cleanExt} baru.`
-                  ];
-                }
-                return [
-                  "",
-                  `ATURAN SUPPLY GAMBAR BERNOMOR KE GITHUB REPO (${mapel.toUpperCase()} — ${kelas} — HANYA UNTUK SOAL YANG BERGAMBAR):`,
-                  `- NAMA FILE OUTPUT WAJIB (FORCED): File HTML hasil kerjamu untuk paket ${mapel} (${kelas}) WAJIB diberi nama PERSIS "${forcedHtmlFilename}" (diambil persis dari isian Subfolder Nama File tanpa ekstensi + ".html", JANGAN diubah menjadi nama lain). Penulis/pengelola nanti akan mengunggah file "${forcedHtmlFilename}" tersebut ke GitHub dengan membuat subfolder "${cleanSlug}/" dan me-rename-nya di server menjadi index.html, sekaligus mengunggah gambar bernomor yang tersedia ke folder yang sama.`,
-                  `- Struktur target GitHub Raw untuk paket ${mapel} ini: Akun GitHub="${ghUser || DEFAULT_GH_USER}", Repo="${ghRepo || DEFAULT_GH_REPO}", Branch="${ghBranch || DEFAULT_GH_BRANCH}", Folder Mapel="${mapelFolderSlug}", Subfolder Materi="${effectiveGhSubfolder}", Subfolder Paket Soal="${cleanSlug}", Nama File HTML Output="${forcedHtmlFilename}", Ekstensi Gambar="${cleanExt}".`,
-                  `- Basis URL Raw Gambar: ${baseUrl}/{NOMOR_SOAL}.${cleanExt}`,
-                  "- KETENTUAN PENULISAN DI DALAM ARRAY QUESTIONS (ANTI-GAMBAR KOSONG / BROKEN IMAGE):",
-                  `  1. Tag <img ... src="${baseUrl}/{N}.${cleanExt}"> HANYA boleh disisipkan pada properti "stimulus" untuk nomor soal N yang BENAR-BENAR memiliki atau membutuhkan gambar sesuai lampiran materi, kisi-kisi, atau daftar file gambar yang user beritahukan ketersediaannya.`,
-                  `  2. UNTUK SOAL BERBASIS TEKS / WACANA MURNI TANPA GAMBAR (seperti kebanyakan soal teks ${mapel}, atau nomor soal yang file gambarnya belum pernah diberitahukan user tersedia): DILARANG KERAS memaksakan tag <img> bernomor {N}.${cleanExt}! Jangan membuat tag <img> jika nomor tersebut tidak bergambar.`,
-                  `  3. Contoh format tag & style jika Soal id: N memang bergambar (contoh untuk id: 1):`,
-                  `     "stimulus": "${sampleImgTag1} ..."`,
-                  "  4. Nomor file gambar WAJIB cocok 1-lawan-1 dengan nomor id soal bergambar pada materi referensi (jika soal nomor 1 teks murni -> TANPA <img>; jika soal nomor 3 bergambar -> 3." + cleanExt + ", dst.).",
-                  "  5. Untuk soal yang memang memakai gambar GitHub Raw ini, jangan menggantinya dengan ilustrasi SVG karangan sendiri. Pastikan renderQuestions() merender properti stimulus sebagai HTML sehingga tag <img> tampil utuh dan responsif."
-                ];
-              })()
-            : []),
-          ...(panduanUploadPngGithub
-            ? (() => {
-                const { baseUrl, cleanSlug, subfolder: effectiveGhSubfolder, forcedHtmlFilename } = getGhRawParts({
-                  ghUser,
-                  ghRepo,
-                  ghBranch,
-                  ghSubfolder,
-                  ghFolderSlug,
-                  ghImgExt,
-                  mapel,
-                  kelas,
-                  peruntukan,
-                  tahun
-                });
-                const assetDirHint = assetDomainPathRaw || getDefaultAssetDomainPath();
-                return [
-                  "",
-                  "ATURAN WAJIB PANDUAN UPLOAD FILE GAMBAR .PNG KE SERVER GITHUB & STATUS GITHUB PAGES:",
-                  "- Apabila dalam menyertakan gambar di soal-soal akhir kamu menggunakan daftar nama file gambar .PNG yang saya berikan (lewat teks prompt, file .txt, atau screenshot .jpg) pada tag <img src='...'>, di akhir jawabanmu (setelah kode HTML final) wajib tuliskan 3 panduan berikut:",
-                  "  1) CARA UPLOAD KE SERVER GITHUB: langkah konkret mengunggah file .PNG (via web GitHub 'Add file -> Upload files' maupun git push).",
-                  `  2) FOLDER TUJUAN PERSIS (${mapel} — ${kelas}): sebutkan path folder exact di repo yang cocok 100% dengan src tag <img> (mis. untuk GitHub Raw unggah ke "${effectiveGhSubfolder}/${cleanSlug}/" sehingga cocok dengan ${baseUrl}/{namafile}.png bersama ${forcedHtmlFilename}/index.html; atau untuk path lokal unggah ke "${assetDirHint}" di root repo agar cocok dengan <img src="${assetDirHint}{namafile}.png"> — sertakan daftar nama file .PNG yang dipakai).`,
-                  "  3) STATUS GITHUB PAGES: jelaskan bahwa jika src memakai https://raw.githubusercontent.com/... pada repo Public maka untuk gambar saja TIDAK wajib mengaktifkan GitHub Pages (kecuali file HTML kuis ikut dibuka dari repo tersebut), sedangkan jika src memakai path relatif/root (/assets/YYYYMMDDHHmm/... atau ./...) atau URL *.github.io maka GitHub Pages WAJIB diaktifkan (Settings -> Pages -> Deploy from a branch)."
-                ];
-              })()
-            : []),
-          ...(imgZoomModal
-            ? [
-                "",
-                "WIDGET MODAL ZOOM GAMBAR INTERAKTIF (WAJIB DISISIPKAN 1 KALI TEPAT SEBELUM </body>):",
-                "- Untuk memastikan semua gambar soal (baik dari GitHub Raw PNG maupun gambar lainnya dengan data-zoomable='true') mudah dilihat detailnya di layar HP maupun desktop, tambahkan kode HTML + inline CSS + script Modal Zoom Interaktif berikut tepat sebelum tag penutup </body> (dengan fitur ketuk untuk perbesar, cubit 2 jari/pinch zoom, geser 1 jari saat di-zoom, double-tap reset/zoom, wheel zoom desktop, dan badge '🔍 Ketuk gambarnya : perbesar'):",
-                "--- AWAL KODE MODAL ZOOM GAMBAR ---",
-                '<div id="imgZoomModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.92);backdrop-filter:blur(6px);flex-direction:column;align-items:center;justify-content:center;padding:12px;">',
-                '  <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:960px;margin-bottom:8px;color:#fff;font-family:sans-serif;font-size:13px;gap:8px;flex-wrap:wrap;">',
-                '    <span id="zoomLevelBadge" style="background:rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;">Zoom: 100%</span>',
-                '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
-                '      <button type="button" id="zoomOutBtn" style="border:none;background:#1e293b;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;">－</button>',
-                '      <button type="button" id="zoomResetBtn" style="border:none;background:#1e293b;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;">100%</button>',
-                '      <button type="button" id="zoomInBtn" style="border:none;background:#1e293b;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;">＋</button>',
-                '      <button type="button" id="closeZoomBtn" style="border:none;background:#dc2626;color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:700;">✕ Tutup</button>',
-                "    </div>",
-                "  </div>",
-                '  <div id="zoomViewport" style="position:relative;width:100%;max-width:960px;height:78vh;overflow:hidden;border-radius:14px;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;touch-action:none;">',
-                '    <img id="zoomedImg" src="" alt="Zoom gambar soal" style="max-width:95%;max-height:75vh;object-fit:contain;transform-origin:center center;transition:transform .08s ease-out;user-select:none;-webkit-user-drag:none;border-radius:8px;background:#fff;">',
-                "  </div>",
-                '  <div style="margin-top:8px;color:#cbd5e1;font-size:12px;font-family:sans-serif;text-align:center;">Cubit 2 jari untuk zoom • Geser 1 jari untuk menggeser • Ketuk luar gambar untuk menutup</div>',
-                "</div>",
-                `<${"script"}>`,
-                "(function(){",
-                '  var modal = document.getElementById("imgZoomModal");',
-                '  var viewport = document.getElementById("zoomViewport");',
-                '  var zoomedImg = document.getElementById("zoomedImg");',
-                '  var badge = document.getElementById("zoomLevelBadge");',
-                '  var scale = 1, tx = 0, ty = 0;',
-                "  var startDist = 0, startScale = 1;",
-                "  var dragging = false, startX = 0, startY = 0, lastTap = 0;",
-                "  function applyTransform(){",
-                '    zoomedImg.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";',
-                '    badge.textContent = "Zoom: " + Math.round(scale * 100) + "%";',
-                "  }",
-                "  function resetZoom(){ scale = 1; tx = 0; ty = 0; applyTransform(); }",
-                "  function openZoom(src, alt){",
-                '    zoomedImg.src = src; zoomedImg.alt = alt || "Gambar soal";',
-                '    resetZoom(); modal.style.display = "flex"; document.body.style.overflow = "hidden";',
-                "  }",
-                '  function closeZoom(){ modal.style.display = "none"; document.body.style.overflow = ""; }',
-                '  function isZoomableImg(img){',
-                '    if (!img || img.tagName !== "IMG") return false;',
-                '    if (img.closest && img.closest("#imgZoomModal")) return false;',
-                '    if (img.dataset && img.dataset.zoomable === "true") return true;',
-                '    return (img.offsetWidth >= 60 || img.naturalWidth >= 60);',
-                "  }",
-                "  function decorateQuestionImages(){",
-                '    document.querySelectorAll("img").forEach(function(img){',
-                "      if (!isZoomableImg(img)) return;",
-                '      if (!img.complete) { img.addEventListener("load", decorateQuestionImages, { once: true }); }',
-                '      img.style.cursor = "zoom-in";',
-                '      img.setAttribute("data-zoomable", "true");',
-                '      if (!img.nextElementSibling || !img.nextElementSibling.classList.contains("img-zoom-hint")){',
-                '        var hint = document.createElement("div");',
-                '        hint.className = "img-zoom-hint";',
-                '        hint.textContent = "🔍 Ketuk gambarnya : perbesar";',
-                '        hint.style.cssText = "font-size:12px;color:#0ea5e9;margin:4px 0 8px 0;font-weight:700;cursor:pointer;display:inline-block;";',
-                '        hint.addEventListener("click", function(ev){ ev.stopPropagation(); openZoom(img.src, img.alt); });',
-                "        img.parentNode.insertBefore(hint, img.nextSibling);",
-                "      }",
-                "    });",
-                "  }",
-                '  document.addEventListener("click", function(e){',
-                '    var img = e.target.closest ? e.target.closest("img") : null;',
-                '    if (isZoomableImg(img)){',
-                "      e.preventDefault(); e.stopPropagation();",
-                "      openZoom(img.src, img.alt);",
-                "    }",
-                "  });",
-                '  document.getElementById("zoomInBtn").onclick = function(){ scale = Math.min(4, +(scale + 0.5).toFixed(2)); applyTransform(); };',
-                '  document.getElementById("zoomOutBtn").onclick = function(){ scale = Math.max(1, +(scale - 0.5).toFixed(2)); if (scale === 1){ tx = 0; ty = 0; } applyTransform(); };',
-                '  document.getElementById("zoomResetBtn").onclick = resetZoom;',
-                '  document.getElementById("closeZoomBtn").onclick = closeZoom;',
-                '  modal.addEventListener("click", function(e){ if (e.target === modal || e.target === viewport) closeZoom(); });',
-                '  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && modal.style.display === "flex") closeZoom(); });',
-                '  viewport.addEventListener("wheel", function(e){',
-                "    e.preventDefault();",
-                "    var delta = e.deltaY < 0 ? 0.25 : -0.25;",
-                "    scale = Math.min(4, Math.max(1, +(scale + delta).toFixed(2)));",
-                "    if (scale === 1){ tx = 0; ty = 0; }",
-                "    applyTransform();",
-                "  }, { passive: false });",
-                '  viewport.addEventListener("touchstart", function(e){',
-                "    if (e.touches.length === 2){",
-                "      startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);",
-                "      startScale = scale;",
-                "    } else if (e.touches.length === 1){",
-                "      var now = Date.now();",
-                "      if (now - lastTap < 280){",
-                "        if (scale > 1) resetZoom(); else { scale = 2.2; applyTransform(); }",
-                "      }",
-                "      lastTap = now;",
-                "      if (scale > 1){ dragging = true; startX = e.touches[0].clientX - tx; startY = e.touches[0].clientY - ty; }",
-                "    }",
-                "  }, { passive: true });",
-                '  viewport.addEventListener("touchmove", function(e){',
-                "    if (e.touches.length === 2 && startDist > 0){",
-                "      e.preventDefault();",
-                "      var dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);",
-                "      scale = Math.min(4, Math.max(1, +(startScale * (dist / startDist)).toFixed(2)));",
-                "      if (scale === 1){ tx = 0; ty = 0; }",
-                "      applyTransform();",
-                "    } else if (e.touches.length === 1 && dragging && scale > 1){",
-                "      e.preventDefault();",
-                "      tx = e.touches[0].clientX - startX;",
-                "      ty = e.touches[0].clientY - startY;",
-                "      applyTransform();",
-                "    }",
-                "  }, { passive: false });",
-                '  viewport.addEventListener("touchend", function(){ dragging = false; startDist = 0; });',
-                '  window.addEventListener("load", decorateQuestionImages);',
-                '  document.addEventListener("DOMContentLoaded", decorateQuestionImages);',
-                "  setTimeout(decorateQuestionImages, 400);",
-                "  if (window.MutationObserver && document.body){",
-                "    new MutationObserver(function(){ decorateQuestionImages(); }).observe(document.body, { childList: true, subtree: true });",
-                "  }",
-                "})();",
-                `</${"script"}>`,
-                "--- AKHIR KODE MODAL ZOOM GAMBAR ---"
-              ]
-            : []),
-          "- Bentuklah menjadi aplikasi web kuis interaktif latihan online yang sudah memiliki pencocokan jawaban dan penjelasan/pembahasan.",
-          "- Cek ulang semua kunci jawaban sebelum menampilkan hasil agar tidak ada kunci yang keliru atau dikritik siswa sebagai jawaban ngawur.",
-          ...(autoJsonLd || autoMetaTags || googlebotCrawlable || seoSnippets || publishBaseUrl
-            ? [
-                "",
-                "SEO OTOMATIS, CRAWLABLE GOOGLEBOT & KODE PELACAKAN / VERIFIKASI:",
-                ...(publishBaseUrl
-                  ? [
-                      `- Target URL Publikasi & Portabilitas Multi-Domain: halaman ini dipublikasikan pada base URL ${publishBaseUrl} (misalnya https://latihanonline.github.io/). Gunakan URL ini secara rapi hanya pada metadata canonical/OpenGraph (<link rel="canonical"> / og:url) bila perlu, dan DILARANG meng-hardcode nama domain ke dalam logika JavaScript (AF_PAGE_KEY, dataLayer.push, navigasi, atau tombol G wajib memakai location.hostname / location.pathname / path relatif agar file HTML 100% portabel jika kelak dipindahkan atau diduplikasi ke URL/domain lain).`
-                    ]
-                  : [
-                      "- Portabilitas Multi-Domain: DILARANG meng-hardcode nama domain di dalam logika JavaScript (gunakan location.hostname, location.pathname, dan path aset relatif agar kode jalan di GitHub Pages maupun domain lain)."
-                    ]),
-                ...(autoMetaTags
-                  ? [
-                      `- Auto Meta Tags SEO: wajib sertakan di dalam <head> tag <title> yang deskriptif, <meta name="description"> ringkas & relevan (${mapel}, ${kelas}, ${peruntukan}), <meta name="keywords">, <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">, OpenGraph (og:title, og:description, og:type="website", og:locale="id_ID"), serta Twitter Card (twitter:card, twitter:title, twitter:description) yang terisi otomatis sesuai identitas soal.`
-                    ]
-                  : []),
-                ...(autoJsonLd
-                  ? [
-                      `- Auto JSON-LD Schema.org: wajib sisipkan blok JSON-LD (type="application/ld+json") yang valid di dalam <head> menggunakan tipe @type ["Quiz", "LearningResource"] berisi name, description, educationalLevel ("${kelas}"), about ("${mapel}"), inLanguage "id", numberOfQuestions (${jumlahSoal}), serta properti hasPart yang merangkum daftar objek @type "Question" (text & educationalAlignment) agar terdeteksi sebagai structured data oleh Google.`
-                    ]
-                  : []),
-                ...(googlebotCrawlable
-                  ? [
-                      modePeruntukanSoal === "real_exam" && realExamIdentityForm
-                        ? "- Crawlable by Googlebot + Selaras Modal Identitas Tahap 1 (#exam_identity_form): bangun struktur HTML semantik (<header>, <main>, <article>, <section>) serta render struktur konten soal, wacana, dan <script type=\"application/ld+json\"> secara nyata di dalam DOM saat halaman dimuat agar tetap crawlable oleh Googlebot tanpa tag noindex (bukan kanvas kosong). Pada saat yang sama, tampilkan #exam_identity_form sebagai modal/overlay di atas halaman pada Tahap 1 dan jalankan applyExamButtonLocks() untuk memberi disabled serta aria-disabled=\"true\" pada tombol-tombol di luar form identitas hingga #exam_submit_identity disubmit — JANGAN menyembunyikan/menghapus konten soal dari DOM awal untuk mencegah crawler membacanya."
-                        : "- Crawlable by Googlebot: bangun struktur HTML semantik (<header>, <main>, <article>, <section>) yang langsung dapat di-crawl Googlebot. Pastikan judul paket soal, pengantar kisi-kisi, daftar pertanyaan/wacana soal serta <script type=\"application/ld+json\"> tampil nyata di dalam DOM HTML saat halaman dimuat (bebas tag meta noindex), sehingga halaman HTML bukan kanvas kosong bagi crawler."
-                    ]
-                  : []),
-                ...(seoSnippets
-                  ? [
-                      `- SNIPPET KODE GOOGLE TAG MANAGER (GTM) / ANALYTICS / ADSENSE / GSC VERIFICATION (WAJIB DISERTAKAN UTUH${publishBaseUrl ? ` — TARGET: ${publishBaseUrl}` : ""}):`,
-                      "  * Tempelkan seluruh potongan kode berikut PERSIS APA ADANYA (verbatim tanpa mengubah ID GTM, publisher AdSense, atau token verifikasi GSC) dengan penempatan resmi:",
-                      "    - Bagian script Google Tag Manager (<!-- Google Tag Manager --> ... <!-- End Google Tag Manager -->) WAJIB ditempatkan SEDEKAT MUNGKIN ke bagian paling atas di dalam <head> (segera setelah <meta charset> / <meta name=\"viewport\">).",
-                      "    - Bagian noscript Google Tag Manager (<!-- Google Tag Manager (noscript) --> ... <!-- End Google Tag Manager (noscript) -->) WAJIB ditempatkan TEPAT SETELAH tag pembuka <body>.",
-                      "    - DILARANG menempelkan tag gtag.js terpisah (seperti G-V3Y5RPJ0MW) di HTML maupun menyertakan ID GTM lain/placeholder (seperti GTM-TWWF5NWM atau GTM-XXXXXXX) di luar kontainer GTM resmi pada snippet di bawah ini (cukup satu set snippet aktif, lalu jika kelak pindah domain cukup ubah snippet atau tambah domain di kontainer GTM/GA4 terkait).",
-                      "--- AWAL SNIPPET KODE USER ---",
-                      seoSnippets,
-                      "--- AKHIR SNIPPET KODE USER ---"
-                    ]
-                  : [])
-              ]
-            : []),
-          ...(obfuscateQuestions
-            ? [
-                "",
-                "PROTEKSI / OBFUSCATION KHUSUS DATA ARRAY QUESTIONS (AMAN SEO, UX & UI):",
-                `- Sandikan HANYA isi data di dalam array QUESTIONS beserta 1 fungsi dekoder UTF-8 berbasis TextEncoder/TextDecoder (JANGAN memakai eval() atau atob() mentah agar simbol Unicode & tag HTML/SVG tetap utuh bebas mojibake):`,
-                obfuscateScope === "with_stem_stimulus"
-                  ? "  * Cakupan: sandikan field answer, explanation, wrongReasons, SERTA stimulus dan stem di dalam array QUESTIONS; pastikan dekoder mengembalikan string HTML/SVG secara utuh sebelum dirender ke DOM saat DOMContentLoaded agar halaman tetap crawlable."
-                  : "  * Cakupan: sandikan HANYA field answer, explanation, dan wrongReasons (biarkan stimulus dan stem terbaca normal di DOM untuk SEO).",
-                `  * Pertahankan secara utuh (JANGAN di-obfuscate): <!DOCTYPE html>, <head>, <title>, <meta>, <${"script"} type="application/ld+json">, CSS, struktur HTML (<header>, <main>, <article class="q-card">, data-question-number, data-question-topic, .q-visual, #examIdentityOverlay), tema, font control, peta, timer, tombol G, GTM, skrip tracker send.js, serta nama fungsi inti kuis (renderQuestions, checkSingleQuestion, gradeAllQuestions, resetAllAnswers, updateProgressAndMap). Pastikan properti q.kisiNo dan q.topic di QUESTIONS tetap tersedia bersih untuk dataset DOM.`,
-                "  * Tipe hasil dekode WAJIB 100% identik: string tunggal untuk PG ('A'..'E'), array untuk PGK (['A','C']), objek pernyataan untuk BS ({ S1:'B', S2:'S' }), serta pasangan untuk Menjodohkan."
-              ]
-            : []),
-          ...(clickOutStatTracker
-            ? (() => {
-                const resolvedTrackerCategory = (() => {
-                  if (trackerCategoryMode && trackerCategoryMode !== "auto") return trackerCategoryMode;
-                  const p = String(peruntukan || "").trim().toUpperCase();
-                  if (/\b(TKA|UTBK|SNBT)\b/.test(p)) return "TKA / UTBK";
-                  if (/\bCPNS\b/.test(p)) return "CPNS";
-                  if (/\bKEDINASAN\b/.test(p)) return "Kedinasan";
-                  if (/\bTPA\b/.test(p)) return "TPA";
-                  if (/\bPSAS\b/.test(p)) return "PSAS";
-                  if (/\bASAS\b/.test(p)) return "ASAS";
-                  if (/\b(SEMESTER|PAT|PAS|UAS)\b/.test(p)) return "Ujian Semesteran";
-                  if (/\b(PTS|UTS)\b/.test(p)) return "PTS / UTS";
-                  if (/\b(ULHAR|ULANGAN\s*HARIAN|UH)\b/.test(p)) return "Ulangan Harian";
-                  if (/\b(TRY\s*OUT|TO)\b/.test(p)) return "Try Out";
-                  return peruntukan || "ASAS";
-                })();
-                const cleanQuizTitle = `${mapel} ${kelas} • ${peruntukan}${tahun ? " " + tahun : ""}`.replace(/\s+/g, " ").trim();
-                return [
-                  "",
-                  "KOMPATIBILITAS TRACKER CLICKOUTSTAT (JALUR 1 SHOPEE & JALUR 2 EXAM TRACKER 6 DIMENSI):",
-                  "- ATURAN ISOLASI WAJIB:",
-                  `  1) Muat skrip pelacak tunggal ini di <head> atau tepat sebelum </body>: <${"script"} src="${trackerScriptUrl}" defer></${"script"}>`,
-                  "  2) JANGAN mengubah, menimpa, atau menghapus logika afclick / clickoutstat maupun event tombol Shopee (jika halaman memuat tautan/tombol Shopee atau affiliate lain, wajib pasang data-position='<posisi_snake_case>' seperti atas_soal, tengah_pembahasan, bawah_penutup pada link/tombol atau wadah langsungnya — DILARANG menaruh data-position pada <main>/<body> atau tombol soal ujian).",
-                  "  3) JANGAN membuat fetch() manual ke endpoint tracker ujian — seluruh pelacakan waktu, perpindahan soal, tab blur/visibilitychange, revisi jawaban, Ragu-ragu, dan koreksi otomatis dibaca oleh send.js dari kontrak DOM berikut:",
-                  "- BAGIAN 1 — META PAKET, IDENTITAS PRA-TES & KONTRAK DOM KARTU SOAL:",
-                  "  * Meta Paket & Kategori Tes di <head> (WAJIB):",
-                  `    - <meta name="quiz-title" content="${cleanQuizTitle}" />`,
-                  `    - <meta name="test-category" content="${resolvedTrackerCategory}" /> (gunakan kategori baku konsisten: TKA / UTBK | CPNS | Kedinasan | TPA | PSAS | ASAS | Ujian Semesteran | PTS / UTS | Ulangan Harian | Try Out)`,
-                  `    - <meta name="subject" content="${mapel}" /> dan <meta name="grade" content="${kelas}" />`,
-                  "  * Modal / Form Identitas Pra-Tes (Jika Ada): bungkus dengan id='examIdentityOverlay' (class 'identity-overlay', data-exam-identity-overlay), dan tambahkan class '.hidden' atau 'display: none' saat peserta klik Mulai agar timer Soal 1 ditahan selama modal terbuka. Beri atribut data-profile-field ('test_user_id', 'username', 'school_name'/'institution_name', 'grade_or_class', 'city', 'phone'/'email'/'position_or_role') pada inputnya dan simpan profil ke window.EXAM_PARTICIPANT_PAYLOAD (serta localStorage key 'EXAM_PARTICIPANT_PAYLOAD').",
-                  "  * Struktur Kartu Soal (Semua Mode: Scroll Penuh maupun 1-Soal-Per-Slide): setiap butir soal WAJIB dibungkus <article class='q-card' id='soal-1..N'> sesuai urutan tampil DOM, dengan 2 atribut wajib:",
-                  "    - data-question-number: nomor butir ASLI/permanen dari bank soal (String(q.kisiNo ?? q.displayNo)), meskipun soal diacak (buildShuffledExamQuestions) sehingga displayNo berubah menjadi 1..N agar agregasi lintas peserta tetap membandingkan butir asli yang sama.",
-                  "    - data-question-topic: nama topik/indikator/subtes yang bersih & konsisten (3–6 topik per paket, JANGAN campur tag 'PG'/'C3'/'HOTS' ke dalam data-question-topic; taruh tag tipe/kognitif di pill .q-tags terpisah).",
-                  "    - Di dalam renderQuestions(), tempelkan tepat setelah article.dataset.qIndex = qIdx;: article.dataset.questionNumber = String(q.kisiNo ?? q.displayNo); article.dataset.questionTopic = q.topic || '';",
-                  "- BAGIAN 2 — KONTRAK DOM PENGUKURAN ANALISIS 6 DIMENSI:",
-                  "  1) Pilihan Opsi & Deteksi Distraktor: PG/PGK gunakan .option-card atau .opt-btn dengan data-opt-key='A'..'E' huruf kapital, toggle .selected / .is-selected dan aria-pressed='true' saat dipilih (untuk PGK beri teks 'PGK'/'Kompleks' di .q-tags atau .opt-checkbox-mark); Benar-Salah bungkus tiap pernyataan di <tr class='bs-row'> berisi .bs-btn ('B'/'S' dengan .selected); Menjodohkan gunakan <select> di dalam .q-card. Pisahkan tombol non-jawaban (.btn-cek, .btn-ragu, .google-g-btn, .exp-box/.explanation-box) agar tidak memicu answer_changes palsu.",
-                  "  2) Penanda Koreksi, Skor Akhir & Dampak Revisi: pakai tombol .btn-cek (id='cek-btn-<id>'), #gradeAllBtn (scroll mode) atau #submitAllBtn -> #confirmSubmitNowBtn (slide/simulasi), serta #resetAllBtn. Pasca-koreksi tampilkan .exp-box.visible (atau .explanation-box.visible) dengan badge .exp-status.ok / .partial / .bad (atau .exp-status-badge), tandai opsi .correct-opt/.is-correct-reveal & .wrong-opt/.is-wrong-reveal, pasang data-answer-status='correct|partial|wrong|unanswered' dan data-correct-answer pada .q-card, serta tampilkan skor angka 0–100 di #statScore / .score-big / [data-exam-score].",
-                  "  3) Navigasi & Peta Soal: bungkus peta dengan .map-grid / .map-panel / .question-map berisi tombol .map-num-btn ber-atribut data-nav-question='<kisiNo>' (teks tombol tetap displayNo 1..N); bungkus prev/next di .slide-nav-bar / .quiz-nav dengan id/class mengandung 'prev'/'next'/'sebelum'/'selanjut'; tetap izinkan peserta melewati soal kosong lalu kembali lagi lewat peta.",
-                  "  4) Tombol 'Ragu-ragu': wajib sediakan tombol toggle per kartu dengan class '.btn-ragu' dan atribut 'data-ragu-btn' (toggle .is-ragu + aria-pressed='true' pada tombol dan data-ragu='true' / .is-ragu pada .q-card). ISOLASI KATA KUNCI: DILARANG memberi class .option-card/.opt-btn atau id/class/data-action berisi 'prev'/'next'/'kembali' pada tombol Ragu-ragu. Sinkronkan status kuning .is-ragu ke .map-num-btn (tanpa mengubah data-nav-question kisiNo), tampilkan peringatan daftar nomor Ragu-ragu di modal konfirmasi sebelum #confirmSubmitNowBtn, kunci .btn-ragu pasca-koreksi, dan bersihkan seluruh state Ragu-ragu saat #resetAllBtn.",
-                  "- BAGIAN 3 — KUALITAS PSIKOMETRIK MATERI SOAL & PENGECOH:",
-                  "  * Kelompokkan butir soal menjadi 3–6 nama topik (topic) yang seragam ejaannya; susun sebaran kesulitan (recall cepat, prosedural multi-langkah, dan HOTS bertingkat) dengan kisiNo terurut rapi (level C1–C6/L1–L3 taruh di .q-tags terpisah); bangun seluruh opsi pengecoh dari miskonsepsi nyata (bukan asal) lengkap dengan pembahasan diagnostik per opsi (wrongReasons)."
-                ];
-              })()
-            : []),
-          ...(uploadedBoilerplate || externalStaticAssets
-            ? [
-                "",
-                "TEMPLATE BOILERPLATE & EXTERNAL STATIC CSS/JS/IMAGES (CANGKANG CODE HTML-CSS-JS):",
-                ...(uploadedBoilerplate
-                  ? [
-                      `- [FILE TEMPLATE BOILERPLATE SUDAH DIUNGGAH]: Pengguna sudah mengunggah file template boilerplate HTML/CSS/JS${boilerplateFileName ? ` (bernama "${boilerplateFileName}")` : ""} ke dalam sesi chat ini.`,
-                      "  * WAJIB gunakan struktur cangkang HTML, kelas CSS, variabel tema, header/peta/timer, dan fungsi mesin kuis yang ada di dalam file template boilerplate tersebut secara langsung (JANGAN merombak ulang cangkang dari nol). Cukup sesuaikan metadata judul/<head>, isi array QUESTIONS, serta fitur tambahan terbaru yang diminta pada prompt ini."
-                    ]
-                  : []),
-                ...(externalStaticAssets
-                  ? [
-                      "- [EXTERNAL STATIC CSS / JS SUDAH DIUNGGAH DI SERVER]: File static CSS dan static JS cangkang kuis SUDAH tersedia di server / server umum sebagai aset eksternal.",
-                      "  * Buatlah file HTML yang RINGAN & MODULAR dengan memanggil stylesheet/script eksternal berikut (JANGAN menulis ulang kode CSS/JS boilerplate mesin kuis secara inline apabila sudah ditangani file eksternal tersebut):",
-                      extCssUrl
-                        ? `  * URL Static CSS: wajib tautkan di dalam <head> dengan <link rel="stylesheet" href="${extCssUrl}">`
-                        : "  * URL Static CSS: belum diisi spesifik (jika memang dipisah, sisipkan komentar penanda atau tautkan placeholder <link rel=\"stylesheet\" href=\"[URL_CSS_EKSTERNAL]\">).",
-                      extJsUrl
-                        ? `  * URL Static JS: wajib tautkan di bagian bawah sebelum </body> dengan <${"script"} src="${extJsUrl}" defer></${"script"}>, dan letakkan definisi data konstanta soal (array QUESTIONS + konfigurasi paket halaman) di dalam HTML sebelum inisialisasi script eksternal tersebut agar langsung terbaca.`
-                        : `  * URL Static JS: belum diisi spesifik (sisipkan definisi array QUESTIONS lalu tautkan <${"script"} src="[URL_JS_EKSTERNAL]" defer></${"script"}> jika memakai script mesin kuis eksternal).`,
-                      extImgBaseUrl
-                        ? `  * URL Folder / Base Images: gunakan basis URL "${extImgBaseUrl}" untuk seluruh aset gambar/ikon statis umum yang dirujuk cangkang (kecuali gambar soal bernomor yang memakai path khusus GitHub Raw di atas jika ikut diaktifkan).`
-                        : "  * URL Folder / Base Images: ikuti aturan path gambar pada bagian gambar/aset di atas."
-                    ]
-                  : [])
-              ]
-            : []),
-          "",
-          `FORMAT & ARSITEKTUR KELUARAN: ${formatOutput}.`,
-          ...(ghRawImages || imgZoomModal
+        const forcedFileLines =
+          ghRawImages || imgZoomModal
             ? (() => {
                 const { cleanSlug, forcedHtmlFilename } = getGhRawParts({
                   ghUser,
@@ -4613,15 +4042,825 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
                   ghBranch,
                   ghSubfolder,
                   ghFolderSlug,
-                  ghImgExt
+                  ghImgExt,
+                  mapel,
+                  kelas,
+                  peruntukan,
+                  tahun
                 });
                 return [
                   `NAMA FILE HASIL KERJA WAJIB (FORCED): Simpan / beri nama file HTML hasil kerjamu PERSIS "${forcedHtmlFilename}" (sesuai isian "Subfolder Nama File (Tanpa Ekstensi)" "${cleanSlug}" diakhiri ekstensi .html — JANGAN menggunakan nama file lain atau langsung menamainya index.html, karena perubahan menjadi index.html di dalam subfolder "${cleanSlug}/" dilakukan oleh pengguna saat mengunggah ke GitHub).`
                 ];
               })()
-            : [])
-        ].join("\n");
-      }
+            : [];
+
+          if (externalStaticAssets && staticEngineContractMode) {
+            const themeSlugMap = [
+              [/Model TKA Asli/i, "tka-asli"],
+              [/Warm Paper/i, "warm-paper"],
+              [/White & Black Classic/i, "classic-white"],
+              [/Black & White Monochrome Dark/i, "mono-dark"],
+              [/Dark Green/i, "dark-green"],
+              [/Dark Navy Glow/i, "dark-navy"],
+              [/Soft Cream Sepia/i, "sepia-olive"],
+              [/Calm Sky Blue/i, "sky-blue"],
+              [/Sage Mint/i, "sage-mint"],
+              [/Warm Lavender/i, "lavender"],
+              [/Soft Charcoal/i, "charcoal-amber"]
+            ];
+            const matchedTheme = themeSlugMap.find(([re]) => re.test(paletWarna));
+            const themeKey = isTkaAsliPalette ? "tka-asli" : matchedTheme ? matchedTheme[1] : "warm-paper";
+            const fontModeKey = /Atkinson/i.test(fontFamily)
+              ? "atkinson"
+              : /System UI/i.test(fontFamily)
+              ? "system"
+              : /Noto Serif|Serif/i.test(fontFamily)
+              ? "serif-mix"
+              : "jakarta";
+            const fontSizeKey = /Kompak/i.test(fontSize)
+              ? "compact"
+              : /Nyaman Standar/i.test(fontSize)
+              ? "standard"
+              : "large";
+            const layoutKey = isTkaAsliLayout
+              ? "tka_split"
+              : modePeruntukanSoal === "real_exam" || /1 Soal per Layar sebagai tampilan utama/i.test(modeFokus)
+              ? "slide"
+              : "scroll";
+            const headerModeKey = isTkaAsliLayout
+              ? "tka_asli"
+              : headerAutoHidePeta
+              ? "auto_hide"
+              : /Ultra-Minimalis/i.test(ukuranHeader)
+              ? "minimal"
+              : "informative";
+
+            const resolvedCssUrl = extCssUrl || `${effectivePublishUrl.replace(/\/+$/, "")}/assets/quiz-engine.css?v=1`;
+            const resolvedJsUrl = extJsUrl || `${effectivePublishUrl.replace(/\/+$/, "")}/assets/quiz-engine.js?v=1`;
+            const resolvedTitleClean = `${mapel} ${kelas} • ${peruntukan}${tahun ? " " + tahun : ""}`.replace(/\s+/g, " ").trim();
+            const resolvedCat = (() => {
+              if (trackerCategoryMode && trackerCategoryMode !== "auto") return trackerCategoryMode;
+              const p = String(peruntukan || "").trim().toUpperCase();
+              if (/\b(TKA|UTBK|SNBT)\b/.test(p)) return "TKA / UTBK";
+              if (/\bCPNS\b/.test(p)) return "CPNS";
+              if (/\bKEDINASAN\b/.test(p)) return "Kedinasan";
+              if (/\bTPA\b/.test(p)) return "TPA";
+              if (/\bPSAS\b/.test(p)) return "PSAS";
+              if (/\bASAS\b/.test(p)) return "ASAS";
+              if (/\b(SEMESTER|PAT|PAS|UAS)\b/.test(p)) return "Ujian Semesteran";
+              if (/\b(PTS|UTS)\b/.test(p)) return "PTS / UTS";
+              if (/\b(ULHAR|ULANGAN\s*HARIAN|UH)\b/.test(p)) return "Ulangan Harian";
+              if (/\b(TRY\s*OUT|TO)\b/.test(p)) return "Try Out";
+              return peruntukan || "ASAS";
+            })();
+
+            const quizConfigObj = {
+              title: interpolateTokens(headingStandar) || resolvedTitleClean,
+              mapel,
+              kelas,
+              peruntukan,
+              mode: modePeruntukanSoal === "real_exam" ? "real_exam" : "latihan",
+              ...(modePeruntukanSoal === "real_exam"
+                ? {
+                    postSubmitMode: hasilRealExam,
+                    ...(hasilRealExam !== "score_and_explanation" ? { announcementHtml: pengumumanRealExam || DEFAULT_PENGUMUMAN_REAL_EXAM } : {}),
+                    identityFormEnabled: realExamIdentityForm,
+                    identityCategory: realExamKategoriPeserta,
+                    strictLock: realExamStrictLock
+                  }
+                : {}),
+              layout: layoutKey,
+              headerMode: headerModeKey,
+              themeDefault: themeKey,
+              showThemeSwitcher: studentThemeSwitcher && !(modePeruntukanSoal === "real_exam" && realExamStrictLock),
+              fontMode: fontModeKey,
+              fontSizeMode: fontSizeKey,
+              showFontControl: fontControl && !(modePeruntukanSoal === "real_exam" && realExamStrictLock),
+              durationMinutes: durasi,
+              showCekPerSoal: modePeruntukanSoal !== "real_exam" && tombolCekPerSoal,
+              pembahasanSemuaOpsi,
+              shopeeUrl: effectiveShopeeUrl,
+              googleAiSoal: googleAiSoal && !(modePeruntukanSoal === "real_exam" && hasilRealExam === "announcement_only"),
+              googleAiOpsi: googleAiOpsi && !(modePeruntukanSoal === "real_exam" && hasilRealExam === "announcement_only"),
+              customQueryAudiens,
+              googleForceUdm50,
+              disclaimerMode,
+              ...(disclaimerMode !== "none" && disclaimerTeks ? { disclaimerText: disclaimerTeks } : {}),
+              ...(footerHalamanSoal ? { footerText: interpolateTokens(footerHalamanSoal) } : {}),
+              ...(printWatermarkOn
+                ? {
+                    printWatermarkHeader: interpolateTokens(printWatermarkHeader),
+                    printWatermarkHeaderAlign,
+                    printWatermarkFooter: interpolateTokens(printWatermarkFooter),
+                    printWatermarkFooterAlign
+                  }
+                : {}),
+              enableAnalytics: analitikPascaUjian,
+              enableZoomModal: imgZoomModal,
+              ...(obfuscateQuestions ? { obfuscationKey: "pakproyek2026" } : {})
+            };
+
+            const ghImgContractLines = ghRawImages
+              ? (() => {
+                  const { baseUrl, cleanExt } = getGhRawParts({
+                    ghUser,
+                    ghRepo,
+                    ghBranch,
+                    ghSubfolder,
+                    ghFolderSlug,
+                    ghImgExt,
+                    mapel,
+                    kelas,
+                    peruntukan,
+                    tahun
+                  });
+                  if (ghImageSupplyMode === "no_image_yet") {
+                    return [
+                      `- GAMBAR SOAL: Status belum ada file gambar — DILARANG menaruh tag <img src="${baseUrl}/..."> di dalam stimulus.`
+                    ];
+                  }
+                  if (ghImageSupplyMode === "named_topic_list") {
+                    return [
+                      `- GAMBAR SOAL (BERNAMA TOPIK): Basis URL "${baseUrl}/[nama-file-dari-user].${cleanExt}". Sisipkan <img data-zoomable='true' src='...'> di awal stimulus HANYA pada nomor soal yang daftar gambarnya dilampirkan user.`
+                    ];
+                  }
+                  return [
+                    `- GAMBAR SOAL (BERNOMOR GITHUB RAW): Basis URL "${baseUrl}/{N}.${cleanExt}". Sisipkan <img data-zoomable='true' src='${baseUrl}/{N}.${cleanExt}' alt='Ilustrasi Soal ${mapel} {N}'> di awal stimulus HANYA pada nomor soal yang benar-benar bergambar (jangan pasang <img> pada soal teks murni).`
+                  ];
+                })()
+              : [];
+
+            return [
+              `Kamu adalah ${role}. Saya sudah mengunggah materi pelajaran, file kisi-kisi soal${rujukanContohSoal ? ", dan/atau file contoh soal rujukan" : ""} ${peruntukan}${metaWaktuPhrase} untuk ${kelas}. Buatkan paket soal ${mapel} (${kelas})${tahunDashPhrase} ${introCountPhrase} memakai arsitektur STATIC ENGINE (HTML ringan + data soal).`,
+              "",
+              "BATASAN KERAS — MODE STATIC ENGINE HEMAT TOKEN (WAJIB DIPATUHI):",
+              "- Seluruh tampilan CSS (11 tema, Mobile-First, TKA split panel, @media print) dan seluruh mesin kuis JS (render soal, timer, peta, CEK, Ragu-ragu, pengacakan, modal identitas, analitik waktu, zoom gambar, afclick Shopee) SUDAH ditangani oleh file eksternal di GitHub.",
+              "- DILARANG KERAS menulis ulang blok <style> layout/tema atau fungsi JS mesin kuis (renderQuestions, timer, peta, koreksi, modal zoom) di dalam HTML.",
+              "- Tugasmu HANYA menghasilkan 1 file HTML ringan berisi: <head> SEO/Meta/JSON-LD + link CSS engine + <div id=\"quizAppRoot\"></div> + blok <" + "script" + "> berisi window.QUIZ_CONFIG & window.QUESTIONS + tag <" + "script" + "> pemanggil JS engine.",
+              "",
+              ...(batchLines.length > 0 ? [...batchLines, ""] : []),
+              ...(filePriorityLines.length > 0 ? [...filePriorityLines, ""] : []),
+              ...cognitiveLines,
+              "",
+              ...(mathLines.length > 0 ? [...mathLines, ""] : []),
+              modelSpecificBlock,
+              "",
+              "KETENTUAN BENTUK SOAL & KISI-KISI:",
+              `- Bentuk soal: ${bentukSoal}`,
+              `- Acuan materi & kisi-kisi: ${kisiKisi}`,
+              `- Simbol/Rumus: ${aturanSimbol}`,
+              ...ghImgContractLines,
+              ...(extImgBaseUrl ? [`- Basis URL Gambar Cangkang Umum: ${extImgBaseUrl}`] : []),
+              ...(panduanUploadPngGithub ? ["- Jika menyisipkan <img src='...'> dari daftar file .PNG user, sertakan panduan ringkas folder tujuan upload GitHub & status GitHub Pages di akhir respons."] : []),
+              "",
+              "KERANGKA HTML WAJIB (IKUTI PERSIS POLA INI):",
+              "<!DOCTYPE html>",
+              "<html lang=\"id\">",
+              "<head>",
+              "  <meta charset=\"UTF-8\" />",
+              "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />",
+              ...(seoSnippets ? ["  <!-- Tempel bagian <head> Google Tag Manager di sini PERSIS dari snippet user di bawah -->"] : []),
+              `  <title>${resolvedTitleClean}</title>`,
+              ...(autoMetaTags ? [`  <meta name="description" content="Latihan soal ${mapel} ${kelas} standar ${peruntukan} lengkap dengan kunci jawaban dan pembahasan interaktif." />`, "  <meta name=\"robots\" content=\"index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1\" />", "  <!-- Tambahkan meta keywords, OpenGraph (og:title, og:description, og:type), dan Twitter Card otomatis -->"] : []),
+              ...(clickOutStatTracker ? [`  <meta name="quiz-title" content="${resolvedTitleClean}" />`, `  <meta name="test-category" content="${resolvedCat}" />`, `  <meta name="subject" content="${mapel}" />`, `  <meta name="grade" content="${kelas}" />`] : []),
+              ...(autoJsonLd ? [`  <!-- Sisipkan <${"script"} type="application/ld+json"> Schema.org ["Quiz","LearningResource"] untuk ${mapel} ${kelas} -->`] : []),
+              `  <link rel="stylesheet" href="${resolvedCssUrl}" />`,
+              "</head>",
+              "<body>",
+              ...(seoSnippets ? ["  <!-- Tempel bagian <noscript> Google Tag Manager TEPAT di sini -->"] : []),
+              "  <div id=\"quizAppRoot\"></div>",
+              `  <${"script"}>`,
+              `    window.QUIZ_CONFIG = ${JSON.stringify(quizConfigObj, null, 2)};`,
+              "",
+              "    window.QUESTIONS = [",
+              "      // ISI ARRAY OBJECT SOAL SESUAI KONTRAK SKEMA DI BAWAH",
+              "    ];",
+              `  </${"script"}>`,
+              `  <${"script"} src="${resolvedJsUrl}" defer></${"script"}>`,
+              ...(clickOutStatTracker ? [`  <${"script"} src="${trackerScriptUrl}" defer></${"script"}>`] : []),
+              "</body>",
+              "</html>",
+              "",
+              "KONTRAK SKEMA OBJECT DI DALAM window.QUESTIONS (WAJIB PERSIS):",
+              "- Setiap butir memiliki properti dasar: { id: 1, kisiNo: 1, type: \"PG\", topic: \"Nama Topik Konsisten (3-6 topik/paket)\", tags: [\"C3\"], stimulus: \"<p>Wacana/gambar/tabel HTML atau ''</p>\", stem: \"Pertanyaan soal\", ... }",
+              "- Berdasarkan nilai type:",
+              "  1) \"PG\": options: { A: \"...\", B: \"...\", C: \"...\", D: \"...\" }, answer: \"B\", explanation: \"...\", wrongReasons: { A: \"alasan salah\", C: \"...\", D: \"...\" }",
+              "  2) \"PGK\": options: { A: \"...\", B: \"...\", C: \"...\", D: \"...\" }, answer: [\"A\", \"C\"], explanation: \"...\", wrongReasons: { B: \"...\", D: \"...\" }",
+              "  3) \"BS\": statements: [{ id: \"S1\", text: \"Pernyataan 1\", answer: \"B\" }, { id: \"S2\", text: \"Pernyataan 2\", answer: \"S\" }], explanation: \"...\", wrongReasons: { S1: \"...\", S2: \"...\" }",
+              "  4) \"MENJODOHKAN\": pairs: [{ left: \"Premis 1\", right: \"Pasangan 1\" }, ...], explanation: \"...\", wrongReasons: {}",
+              "  5) \"ISIAN\": answer: \"jawaban baku\" (atau array variasi diterima), explanation: \"...\"",
+              ...(obfuscateQuestions
+                ? [
+                    `- OBFUSCATION UTF-8 AKTIF (kunci XOR: "pakproyek2026"): Sandikan properti ${obfuscateScope === "with_stem_stimulus" ? "answer, explanation, wrongReasons, stimulus, dan stem" : "answer, explanation, dan wrongReasons"} menjadi string berawalan "OBF:" + Base64(UTF8_bytes XOR "pakproyek2026") agar engine quiz-engine.js otomatis mendekodenya (biarkan id, kisiNo, type, topic, tags tetap teks biasa).`
+                  ]
+                : []),
+              ...(seoSnippets
+                ? [
+                    "",
+                    "SNIPPET GTM RESMI (TEMPEL PERSIS DI <head> & <body>, JANGAN TAMBAH TAG G-/GTM LAIN):",
+                    seoSnippets
+                  ]
+                : []),
+              "",
+              ...forcedFileLines
+            ].join("\n");
+          }
+
+          return [
+            `Kamu adalah ${role}. Saya sudah mengunggah materi pelajaran, file kisi-kisi soal${rujukanContohSoal ? ", dan/atau file contoh soal rujukan" : ""} ${peruntukan}${metaWaktuPhrase} untuk ${kelas}. Buatkan Paket Soal Latihan ${peruntukan} mata pelajaran ${mapel} (${kelas})${tahunDashPhrase} ${introCountPhrase} yang disusun berdasarkan indikator dan bentuk soal pada kisi-kisi tersebut.`,
+            "",
+            ...(batchLines.length > 0 ? [...batchLines, ""] : []),
+            ...(filePriorityLines.length > 0 ? [...filePriorityLines, ""] : []),
+            ...cognitiveLines,
+            "",
+            ...(mathLines.length > 0 ? [...mathLines, ""] : []),
+            modelSpecificBlock,
+            "",
+            "KETENTUAN BENTUK SOAL & KISI-KISI:",
+            `- Bentuk soal: ${bentukSoal}`,
+            `- Acuan materi & kisi-kisi: ${kisiKisi}`,
+            "",
+            ...modePengerjaanLines,
+            "",
+            "STANDAR HEADING, MENU & COUNTDOWN TIMER:",
+            ...(isTkaAsliLayout
+              ? [
+                  `- Heading & Identitas Tes (Model TKA Asli): tampilkan pada banner biru atas PUSMENDIK/ANBK (${interpolateTokens(headingStandar)}), sedangkan di dalam kartu soal putih tampilkan judul 'Soal nomor X' di kiri dan label mapel '${mapel}' di kanan atas.`,
+                  "- Menu & Navigasi CBT Model TKA Asli: gunakan tombol biru 'INFORMASI SOAL', kapsul 'Sisa Waktu : HH:MM:SS', tombol biru 'Daftar Soal ⊞' (grid nomor 1..N dengan status Aktif, Terjawab biru, Ragu-ragu kuning #FFC107, Belum dijawab putih + tombol '✕' tutup; klik nomor langsung menuju soal), 3 tombol navigasi bawah berwarna ('◀ Soal sebelumnya' merah, '☐ Ragu-ragu' kuning toggle penanda ragu-ragu, 'Soal berikutnya ▶' biru / 'Selesai & Submit Tes'), serta notifikasi daftar nomor Ragu-ragu saat hendak submit agar peserta bisa memilih cek ulang atau tetap submit.",
+                  modePeruntukanSoal === "real_exam"
+                    ? `- Posisi & perilaku Timer (${durasi} menit): tampilkan countdown 'Sisa Waktu : HH:MM:SS' di kapsul kanan atas kartu soal (tabular-nums, tetap terlihat jelas saat scroll di HP maupun desktop tanpa menutupi soal; tanpa tombol Jeda maupun Off${realExamStrictLock ? ", mulai berjalan saat opsi soal pertama dipilih pada Tahap 2" : ""}).`
+                    : `- Posisi & perilaku Timer (${durasi} menit): tampilkan countdown 'Sisa Waktu : HH:MM:SS' di kapsul kanan atas kartu soal (tabular-nums; mulai berjalan saat klik opsi pertama dan tetap terlihat rapi di HP maupun desktop).`
+                ]
+              : [
+                  `- Heading (tampilkan baris judul ini saja tanpa badge tahun ajaran atau subjudul terpisah): ${interpolateTokens(headingStandar)}.`,
+                  `- Menu & navigasi interaktif: ${menuStandar}.`,
+                  "  * Penulisan label tombol counter & Peta WAJIB ringkas:",
+                  "    - Tombol penghitung progres soal HANYA menampilkan angka saja TANPA kata 'Terjawab' (misalnya '0/5' atau '0/50', dan berubah menjadi '3/5' saat 3 soal terisi).",
+                  "    - Tombol Peta soal WAJIB ditulis 'Peta ([Awal]–[Akhir])' tanpa kata 'Nomor', menyesuaikan konteks rentang nomor soal pada halaman (misalnya 'Peta (46-50)' untuk 5 soal nomor 46–50, atau 'Peta (1–50)' untuk 50 soal).",
+                  ...(/peta/i.test(menuStandar)
+                    ? [
+                        "  * Kotak/panel Peta wajib dilengkapi tombol tanda '✕' di pojok kanan atas untuk menutup panel secara manual, serta auto-close otomatis menutup kembali setelah 6 detik sejak dibuka (gunakan clearTimeout saat ditutup manual, diklik nomor, atau dibuka ulang agar timer tidak bentrok)."
+                      ]
+                    : []),
+                  ...(headerAutoHidePeta
+                    ? [
+                        "- Perilaku Auto-Hide Panel Header Saat Scroll Down (Default Aktif):",
+                        "  * Jadikan panel header sticky/fixed di atas layar, namun saat siswa menggulir halaman ke bawah (scroll down, mis. window.scrollY > 60px), panel header OTOMATIS menyusut/auto-hide (menyembunyikan judul, subjudul, badge, tombol angka '0/N', tombol 'Selesai & Koreksi Semua', 'A-/A/A+', pemilih tema, dan baris 'Reset'/timer atas) sehingga hanya menyisakan 1 BARIS TIPIS SAJA yang berisi tombol 'Peta ([Awal]–[Akhir])' (mis. 'Peta (46-50)').",
+                        "  * Ketika siswa menekan tombol 'Peta ([Awal]–[Akhir])' saat header dalam keadaan tersembunyi/menyusut, panel header penuh LANGSUNG MUNCUL KEMBALI (bersamaan dengan membuka/toggle kotak Peta soal), dan tetap muncul rapi sampai siswa menutup/menggulir halaman lebih lanjut; saat scroll kembali ke posisi paling atas (<= 30px), header penuh juga tampil normal."
+                      ]
+                    : []),
+                  modePeruntukanSoal === "real_exam"
+                    ? `- Posisi & label Timer (${durasi} menit): gunakan label 'WAKTU' (bukan 'TIME LEFT') pada kotak mengambang posisi default bottom-center yang dapat digeser (padding-bottom cukup agar tidak menutupi soal terbawah, tanpa margin kosong kanan)${realExamStrictLock ? ", mulai berjalan saat opsi soal pertama dipilih pada Tahap 2" : ""}.`
+                    : `- Timer (${durasi} menit): ${timerStandar}. Pastikan tulisan label pada kotak timer mengambang WAJIB memakai kata 'WAKTU' (bukan 'TIME LEFT').`
+                ]),
+            ...(modePeruntukanSoal !== "real_exam" && effectiveShopeeUrl
+              ? [
+                  `- ATURAN TERPADU AFFILIATE SHOPEE & VARIABEL afclick PER HALAMAN (${effectiveShopeeUrl}):`,
+                  `  * Simpan URL affiliate pada satu konstanta JS: const SHOPEE_AFFILIATE_URL = "${effectiveShopeeUrl}";`,
+                  "  * Buat key localStorage unik khusus untuk halaman paket soal itu agar variabel afclick TIDAK PERNAH bercampur dengan halaman paket soal lainnya di domain yang sama: const AF_PAGE_KEY = 'afclick_' + encodeURIComponent(location.pathname + location.search); (baca saat muat: let afclick = localStorage.getItem(AF_PAGE_KEY) === '1' ? 1 : 0;).",
+                  "  * Buat satu fungsi pembantu terpusat, misalnya triggerShopeeAffiliateOnce(triggerSource, skipWindowOpen = false): jika afclick !== 1, kirim event pelacakan ke Google Tag Manager terlebih dahulu lewat window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: 'shopee_affiliate_click', trigger_source: triggerSource, affiliate_url: SHOPEE_AFFILIATE_URL, page_host: location.hostname, page_path: location.pathname, page_url: location.origin + location.pathname }); lalu buka SHOPEE_AFFILIATE_URL di tab baru jika !skipWindowOpen (window.open(SHOPEE_AFFILIATE_URL, '_blank', 'noopener,noreferrer')) agar halaman kuis & pembahasan tetap terbuka, kemudian SEGERA simpan localStorage.setItem(AF_PAGE_KEY, '1'); afclick = 1; dan nonaktifkan/bersihkan seluruh pemicu tautan Shopee di halaman ini supaya klik berikutnya TIDAK lagi membuka Shopee (penggunaan location.hostname & location.pathname menjaga pelacakan tetap portabel di https://latihanonline.github.io/ maupun URL/domain lain di masa depan).",
+                  "  * DAFTAR PEMICU TAB BARU SHOPEE (HANYA JIKA afclick != 1):",
+                  "    1) Tombol angka progress pengerjaan (mis. '0/50' atau '4/50'): jika diklik dan afclick != 1, panggil triggerShopeeAffiliateOnce('tombol_progress') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1.",
+                  "    2) Tulisan 'WAKTU' pada movable timer (menggantikan 'TIME LEFT'): jadikan kata 'WAKTU' dapat diklik (tanpa mengganggu fungsi drag geser timer maupun tombol Jeda/Lanjut/Off); jika kata 'WAKTU' diklik dan afclick != 1, panggil triggerShopeeAffiliateOnce('label_waktu') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1.",
+                  "    3) Kotak 'Rekapitulasi Hasil Latihan' (kartu display skor akhir / Benar Penuh / Kurang Tepat / Salah/Kosong): jika diklik di bagian mana pun dari kotak Rekapitulasi tersebut dan afclick != 1, panggil triggerShopeeAffiliateOnce('kotak_rekapitulasi') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1.",
+                  "    4) Tombol 'Reset Semua Jawaban' saat angka timer masih utuh belum berkurang waktunya (remainingSeconds === INITIAL_DURATION_SECONDS): jika diklik saat waktu belum berkurang dan afclick != 1, panggil triggerShopeeAffiliateOnce('reset_timer_utuh') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1 (jika waktu sudah berkurang atau afclick == 1, jalankan reset normal saja tanpa membuka Shopee).",
+                  ...(clickOutStatTracker
+                    ? [
+                        "  * INTEGRASI JALUR 1 CLICKOUTSTAT (data-position): Pada seluruh tautan/tombol pemicu Shopee (maupun tautan/tombol affiliate langsung atau wadah blok rekomendasinya), WAJIB sertakan atribut data-position='<posisi_snake_case>' (mis. atas_tombol_progress, atas_label_waktu, tengah_tombol_cek, tengah_kotak_pembahasan, bawah_kotak_rekapitulasi, atas_tombol_reset) — JANGAN ubah/hapus logika afclick dan JANGAN menaruh data-position pada tombol soal ujian atau kontainer raksasa <main>/<body>."
+                      ]
+                    : [])
+                ]
+              : []),
+            ...(modePeruntukanSoal !== "real_exam" && tombolCekPerSoal
+              ? [
+                  "- Tombol CEK di Akhir Tiap Soal (Mode Ganda: Per-Nomor & Akhir Paket):",
+                  "  * Di bagian bawah/akhir setiap kartu soal, sediakan tombol compact bertuliskan 'CEK' (mis. di area footer kartu soal) sebagai alternatif instan bagi siswa yang tidak betah menunggu sampai seluruh soal selesai.",
+                  ...(effectiveShopeeUrl
+                    ? [
+                        "  * Saat tombol 'CEK' pada Soal Nomor X diklik dan nomor X BELUM dijawab:",
+                        "    - Tampilkan pesan 'Silakan pilih atau lengkapi jawaban Soal X terlebih dahulu.' dengan efek BERKEDIP (CSS @keyframes blinkAlert / animasi kedip yang jelas namun tetap terbaca) agar user paham mekanismenya harus berusaha menjawab dahulu (isChecked tetap false dan jangan membocorkan kunci).",
+                        "    - JIKA afclick != 1: panggil triggerShopeeAffiliateOnce('cek_belum_jawab') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1 di localStorage halaman ini (setelah afclick == 1, klik CEK saat belum menjawab hanya menampilkan teks berkedip tanpa membuka Shopee).",
+                        "  * Saat tombol 'CEK' pada Soal Nomor X diklik dan sudah dijawab (isChecked === false):",
+                        "    - Langsung set isChecked = true untuk soal nomor X, tampilkan status Benar hijau / Salah atau Kurang Tepat merah, kunci jawaban, serta pembahasan lengkap + analisis opsi lainnya tepat di bawah soal nomor X, lalu perbarui warna status nomor X di kotak Peta dan hitungan skor berjalan (tanpa mengoreksi soal lain dan tanpa menghentikan timer).",
+                        `    - Jika afclick != 1: ubah tombol 'CEK' pada soal nomor X tersebut menjadi tombol/tautan eksternal <a href="${effectiveShopeeUrl}" target="_blank" rel="noopener noreferrer"> agar halaman pembahasan tetap terbuka di tab asal saat diklik; ketika user mengeklik tautan tersebut, panggil triggerShopeeAffiliateOnce('cek_tautan_setelah_bahas', true) untuk mengirim event dataLayer dan menyimpan afclick = 1 di localStorage halaman ini lalu seketika nonaktifkan seluruh tombol 'CEK' yang berstatus isChecked = true (hapus tautan eksternal Shopee, beri disabled / aria-disabled='true' / pointer-events: none) sehingga diklik lagi tidak merespon.`,
+                        "    - Jika afclick == 1: tombol 'CEK' TIDAK LAGI menjadi tautan eksternal Shopee — pada soal yang sudah isChecked = true tombol tidak merespon sama sekali jika diklik, sedangkan pada soal baru yang belum dicek klik pertama hanya membuka pembahasan (isChecked = true) lalu tombolnya langsung nonaktif.",
+                        "  * Klik pada Kotak Pembahasan / Analisis Opsi setelah klik 'CEK':",
+                        "    - Apabila user mengeklik bagian mana saja di dalam kotak Pembahasan / Analisis Opsi/Pernyataan Lainnya pada soal yang sudah di-'CEK' dan afclick != 1: panggil triggerShopeeAffiliateOnce('kotak_pembahasan') untuk membuka tab baru ke SHOPEE_AFFILIATE_URL, kirim event dataLayer, dan set afclick = 1 di localStorage halaman ini (setelah afclick == 1, kotak pembahasan tidak lagi membuka Shopee saat diklik agar nyaman dibaca/disalin)."
+                      ]
+                    : [
+                        "  * Saat tombol 'CEK' pada Soal Nomor X diklik dan nomor X BELUM dijawab: tampilkan pesan berkedip (blinking) 'Silakan pilih atau lengkapi jawaban Soal X terlebih dahulu.' tanpa membocorkan kunci (isChecked tetap false).",
+                        "  * Saat tombol 'CEK' pada Soal Nomor X diklik dan sudah dijawab: set isChecked = true lalu langsung koreksi Soal Nomor X itu saja (tampilkan status Benar hijau / Salah atau Kurang Tepat merah, kunci jawaban, serta pembahasan lengkapnya tepat di bawah soal nomor X), perbarui warna status nomor X di kotak Peta dan hitungan skor berjalan, tanpa mengoreksi soal lain dan tanpa menghentikan timer; setelah dicek, nonaktifkan tombol 'CEK' pada nomor tersebut."
+                      ]),
+                  "  * Tetap pertahankan tombol global 'Selesai & Koreksi Semua' di bar atas agar siswa yang sabar menyelesaikan seluruh paket tetap bisa melihat rekap nilai total dan seluruh pembahasan sekaligus di akhir."
+                ]
+              : []),
+            ...(pembahasanSemuaOpsi
+              ? [
+                  "- Pembahasan Wajib Kunci Benar & Setiap Opsi yang Bukan Jawaban Benar:",
+                  "  * Pada pembahasan setiap soal (baik saat klik 'CEK' maupun saat klik 'Selesai & Koreksi Semua'), JANGAN hanya membahas opsi yang benar.",
+                  "  * Wajib uraikan alasan mengapa jawaban kunci benar, DAN wajib berikan penjelasan satu per satu untuk setiap opsi lain yang BUKAN jawaban benar (misalnya Opsi A, B, C, D/E yang keliru) mengapa opsi tersebut tidak dapat diterima sebagai jawaban soal tersebut.",
+                  `  * Jika pada pertanyaan atau opsi jawaban terdapat istilah teknis/ilmiah/asing yang berpotensi tidak dipahami siswa maupun orang tua, sertakan penjelasan singkat makna istilah tersebut dengan bahasa sederhana sesuai tingkat ${kelas}.`
+                ]
+              : []),
+            ...((googleAiOpsi || googleAiSoal) && !(modePeruntukanSoal === "real_exam" && hasilRealExam === "announcement_only")
+              ? [
+                  (googleForceUdm50
+                    ? "- Tautan Simbol Logo 'G' Google Search Mode AI (Parameter udm=50)"
+                    : "- Tautan Simbol Logo 'G' Google Search AI Overview (Bebas Alert Konfirmasi Keamanan udm=50 — Agar Siswa Bisa Tanya Google Terlebih Dahulu)") +
+                    (modePeruntukanSoal === "real_exam" ? " — HANYA AKTIF DI LAYAR PEMBAHASAN PASCA-SUBMIT (NONAKTIF/TERSEMBUNYI SELAMA UJIAN):" : ":"),
+                  ...(googleForceUdm50
+                    ? []
+                    : [
+                        "  * ATURAN URL ANTI-ALERT WAJIB: Gunakan format URL standar https://www.google.com/search?q=ENCODE_CUSTOM_QUERY (DILARANG KERAS menyertakan parameter udm=50 pada href!). Parameter udm=50 dari link eksternal memicu dialog blokir/alert Google 'Continue with this search? Malicious queries could result in unsafe or harmful actions'; sedangkan URL standar ?q=... langsung terbuka normal di tab baru tanpa popup peringatan dan tetap menampilkan Ringkasan AI (AI Overview) beserta bilah 'Ask anything' di Google."
+                      ]),
+                  ...(customQueryAudiens
+                    ? [
+                        `  * ATURAN CUSTOM QUERY AI OVERVIEW SESUAI PROFIL AUDIENS (${mapel} — ${kelas}, Jenjang Terdeteksi: ${jenjangLevel}):`,
+                        "    - JANGAN menaruh topik mentah begitu saja ke parameter q=. Agar penjelasan AI Overview Google maupun bilah 'Ask anything' di bawahnya selaras dengan tingkat kognitif siswa, WAJIB sisipkan frasa penjelas target audiens & gaya bahasa secara eksplisit di dalam teks query pencarian q= pada SETIAP tombol G (baik pertanyaan maupun tiap opsi jawaban).",
+                        `    - Pola wajib untuk konfigurasi aktif (${mapel}, ${kelas}): gunakan format "${customQueryPattern}" (sudah di-encode dengan encodeURIComponent) untuk ${customQueryGoal}.`,
+                        "    - Panduan modifikasi kata kunci berdasarkan jenjang (sesuaikan otomatis jika kisi-kisi meng-override jenjang):",
+                        "      1) Jenjang SD (mis. Kelas 3 SD): gunakan pola 'jelaskan untuk anak [Kelas SD] kenapa/apa [inti topik]' (cth: 'jelaskan untuk anak SD Kelas 3 kenapa kantong belanja kain menurunkan emisi gas rumah kaca') -> memicu bahasa konkret, analogi sederhana, dan kalimat pendek.",
+                        "      2) Jenjang SMP (mis. Kelas 8 SMP): gunakan pola 'materi [Mapel] [Kelas SMP] [inti topik]' (cth: 'materi IPA SMP Kelas 8 kantong belanja kain menurunkan emisi gas rumah kaca') -> memicu konsep sebab-akibat, dampak lingkungan/nyata, dan istilah dasar.",
+                        "      3) Jenjang SMA/MA/SMK: gunakan pola 'analisis [inti topik] untuk [Mapel] [Jenjang SMA]' (cth: 'analisis siklus hidup kantong belanja kain dan emisi gas rumah kaca untuk SMA') -> memunculkan data kuantitatif, perbandingan konsep/dampak, dan istilah ilmiah."
+                      ]
+                    : []),
+                  ...(googleAiSoal
+                    ? [
+                        `  * PADA SETIAP PERTANYAAN: di baris terakhir teks pertanyaan, tepat di sisi paling kanan dekat tepi kanan kotak/halaman, tampilkan ikon logo huruf 'G' Google Search 4 warna (pakai inline SVG kecil 18x18px–20x20px agar ringan & tidak pernah broken image) sebagai elemen tautan <a href="https://www.google.com/search?${googleForceUdm50 ? "udm=50&" : ""}q=ENCODE_CUSTOM_QUERY_PERTANYAAN" target="_blank" rel="nofollow noopener noreferrer" title="Cari penjelasan AI Overview Google untuk ${kelas}">.`,
+                        `  * Parameter query string q wajib berisi custom query yang sudah dimodifikasi dengan profil ${mapel} ${kelas} + inti pertanyaan nomor tersebut (ringkas, bersih tanpa tanda kutip berlebih, sudah di-encode dengan encodeURIComponent, bukan kosong) agar siswa langsung mendapat penjelasan AI Overview sesuai level ${kelas}.`
+                      ]
+                    : []),
+                  ...(googleAiOpsi
+                    ? [
+                        `  * PADA SETIAP OPSI JAWABAN (A, B, C, D/E, termasuk pernyataan PGK/B-S): di baris terakhir tiap opsi jawaban, tepat di sisi paling kanan dekat tepi kanan kotak opsi/halaman, tampilkan ikon logo huruf 'G' Google Search 4 warna (inline SVG kecil 18x18px–20x20px) sebagai elemen tautan <a href="https://www.google.com/search?${googleForceUdm50 ? "udm=50&" : ""}q=ENCODE_CUSTOM_QUERY_OPSI" target="_blank" rel="nofollow noopener noreferrer" title="Cari penjelasan AI Overview Google tentang opsi ini untuk ${kelas}">.`,
+                        `  * Parameter query string q wajib berisi custom query yang sudah dimodifikasi dengan profil ${mapel} ${kelas} + inti/istilah kunci dari teks opsi jawaban huruf tersebut (tanpa huruf label 'A.'/'B.', ringkas dan bersih tanpa tanda kutip berlebih, sudah di-encode dengan encodeURIComponent). WAJIB pasang event.stopPropagation() pada klik tautan 'G' agar ketika siswa mengeklik logo Google di dalam kotak opsi, tab Google terbuka tanpa ikut memilih/mengubah pilihan jawaban siswa.`
+                      ]
+                    : []),
+                  "  * Tata letak ikon 'G': posisikan rapi di baris terakhir rata kanan (mis. baris/flex sejajar di ujung kanan bawah atau inline-flex dengan margin-left: auto pada baris terakhir), mudah disentuh di HP (min area sentuh ~28-32px tanpa melebar keluar kartu), tetap kontras di semua tema terang/gelap (boleh beri lingkaran putih tipis berbingkai halus di belakang logo G), dan sembunyikan ikon 'G' saat dicetak A4 (@media print { display: none })."
+                ]
+              : []),
+            ...(analitikPascaUjian
+              ? [
+                  "- LAPORAN EVALUASI & ANALITIK PASCA-UJIAN (WAJIB TERINTEGRASI):",
+                  "  1) Ringkasan Hasil & Daftar Nomor per Status:",
+                  "     * Pastikan fungsi buildPostExamAnalyticsReport() menghitung dan mengelompokkan hasil secara lengkap:",
+                  "       - Skor Total (jumlah benar dari total soal, persentase nilai 0–100%, serta rincian identitas peserta dari EXAM_PARTICIPANT_PAYLOAD bila tersedia).",
+                  "       - Daftar nomor soal dikelompokkan tegas ke dalam 3 status terpisah: Nomor Benar ([...]), Nomor Salah ([...]), dan Tidak Dijawab ([...]).",
+                  "  2) Analitik Waktu Pengerjaan (Total & Per Nomor dengan performance.now()):",
+                  "     * Catat waktu mulai tiap soal saat soal tampil/aktif (activeQuestionStartMs = performance.now()) dan akumulasikan durasi aktif ke questionDurationsMs[no] saat soal ditinggalkan, berpindah nomor, atau ujian disubmit.",
+                  "     * WAJIB jeda hitungan waktu secara otomatis ketika tab/halaman tidak aktif atau tersembunyi (event visibilitychange saat document.visibilityState === 'hidden', serta lanjutkan saat 'visible') agar durasi per nomor tetap akurat dan JANGAN pernah membocorkan kunci jawaban selama ujian berlangsung.",
+                  "     * Sediakan helper formatDurationMinSec(ms) berformat menit & detik (contoh: '42m 18d' untuk total durasi dan '02m 15d' untuk durasi per nomor).",
+                  "     * Tampilkan Total Durasi Pengerjaan serta tabel/daftar Durasi Pengerjaan per Nomor (XXm XXd) lengkap dengan penanda otomatis:",
+                  "       - Nomor Terlama Dikerjakan: tandai soal dengan durasi aktif tertinggi (jelaskan indikatornya sebagai soal sulit, butuh analisis lebih panjang, atau memakan waktu berlebih).",
+                  "       - Nomor yang Dilewati / Diskip: tandai soal yang tidak terjawab/dikosongkan atau pernah dikunjungi lalu ditinggalkan tanpa jawaban (sertakan catatan diagnostik bahwa hal ini dapat menandakan lupa materi, belum menguasai konsep, atau manajemen waktu yang kurang teratur saat ujian).",
+                  "  3) Kesimpulan Rekomendasi Perbaikan Topik:",
+                  "     * Setiap item pada array QUESTIONS WAJIB memiliki properti metadata topic / indikator / kategori (diambil langsung dari bab/indikator kisi-kisi).",
+                  "     * Agregasikan performa per topik/bab/indikator (jumlah soal, benar, salah, tidak dijawab, persentase ketepatan, serta total & rata-rata durasi pengerjaan).",
+                  "     * Tampilkan blok 'Kesimpulan Topik yang Perlu Diperbaiki' yang mengurutkan topik dari tingkat ketepatan terendah, jumlah salah/tidak dijawab terbanyak, dan rata-rata/total waktu pengerjaan terlama, lengkap dengan saran belajar singkat yang actionable bagi peserta.",
+                  ...(modePeruntukanSoal === "real_exam" && hasilRealExam === "announcement_only"
+                    ? [
+                        "     * CATATAN MODE PENGUMUMAN RESMI: Karena opsi hasil pasca-submit disetel menyembunyikan skor dari layar peserta, tetap hitung dan simpan seluruh objek Laporan Evaluasi & Analitik Pasca-Ujian di atas ke payload JSON/SQLite (buildSqliteSubmissionPayload()), sementara layar peserta hanya menampilkan pengumuman resmi."
+                      ]
+                    : [
+                        "     * TAMPILAN LAPORAN VISUAL: Render kartu/panel 'Laporan Evaluasi & Analitik Pasca-Ujian' ini secara lengkap dan responsif (serta bersih saat cetak A4) pada halaman hasil akhir setelah peserta submit atau waktu habis."
+                      ])
+                ]
+              : []),
+            ...(disclaimerMode !== "none" && disclaimerTeks
+              ? [
+                  "- Disclaimer Kecil Soal Buatan AI & Kontak Koreksi:",
+                  ...(disclaimerMode === "top"
+                    ? [
+                        `  * Tampilkan catatan disclaimer berukuran kecil dan halus (font-size 12px–13px, opacity/kontras lembut sesuai tema aktif, tidak mencolok/tidak mengganggu fokus baca) tepat di bawah header / di atas kartu soal pertama dengan isi: "${disclaimerTeks}".`
+                      ]
+                    : disclaimerMode === "bottom"
+                    ? [
+                        `  * Tampilkan catatan disclaimer berukuran kecil dan halus (font-size 12px–13px, rata tengah/kiri rapi, kontras aman di semua tema) di bagian footer paling bawah halaman setelah kartu soal terakhir (di atas ruang padding timer) dengan isi: "${disclaimerTeks}".`
+                      ]
+                    : disclaimerMode === "both"
+                    ? [
+                        `  * Tampilkan catatan disclaimer kecil (12px–13px) di bawah header / atas soal pertama DAN ulangi secara rapi sebagai catatan kaki di bagian bawah setelah soal terakhir dengan isi: "${disclaimerTeks}".`
+                      ]
+                    : [
+                        `  * Tampilkan strip/baris disclaimer sangat tipis dan hemat ruang (12px, menyatu rapi di bagian atas kartu soal pertama) agar tidak menambah tinggi header, dengan isi: "${disclaimerTeks}".`
+                      ]),
+                  "  * Pastikan teks disclaimer tetap jelas terbaca pada mode terang maupun mode gelap serta boleh menampilkan nomor/kontak Pak @proyek sebagai tautan rapi atau teks biasa."
+                ]
+              : []),
+            ...(footerHalamanSoal
+              ? [
+                  "- Baris Terbawah Setiap Halaman Soal (Footer Layar Wajib — Semua Mode & Semua Tampilan):",
+                  `  * Di baris paling bawah setiap halaman soal — BAIK pada Mode Simulasi Real Ujian MAUPUN Mode Latihan Sebelum Ujian, serta BAIK dalam format tampilan 1 layar 1 soal MAUPUN 1 layar full soal — WAJIB tampilkan footer halaman (<footer class="page-bottom-footer">) dengan teks persis: "${interpolateTokens(footerHalamanSoal)}"`,
+                  "  * Posisikan footer ini rapi di baris paling bawah konten (setelah soal/navigasi panah/rekapitulasi/pengumuman, tetap berada di atas ruang padding bawah agar tidak tertutup kotak WAKTU bottom-center), ukuran font 12px–13px, rata tengah, dengan kontras warna yang jelas di semua tema."
+                ]
+              : []),
+            "",
+            ...designLines,
+            "",
+            "TATA LETAK, AKSESIBILITAS & KONTROL KUALITAS:",
+            `- Tata letak & cetak A4: ${layoutAkses}.`,
+            ...(printWatermarkOn
+              ? (() => {
+                  const resolvedHeaderRaw = interpolateTokens(printWatermarkHeader);
+                  const resolvedFooterRaw = interpolateTokens(printWatermarkFooter);
+                  const useFallbackBoth = !resolvedHeaderRaw && !resolvedFooterRaw;
+                  const hdrTxt = resolvedHeaderRaw || (useFallbackBoth ? "[ISI TEKS WATERMARK HEADER KAMU DI SINI]" : "");
+                  const ftrTxt = resolvedFooterRaw || (useFallbackBoth ? "[ISI TEKS WATERMARK FOOTER KAMU DI SINI]" : "");
+                  return [
+                    "- KONFIGURASI CSS KHUSUS PRINT (@media print & @page) — CUSTOM PRINTING WATERMARK HEADER & FOOTER (CTRL+P / SAVE AS PDF):",
+                    "  * Manipulasi Header & Footer Bawaan Browser + Anti-Tumpang-Tindih:",
+                    "    - Atur @page { size: A4; margin: 20mm 14mm 20mm 14mm; } agar halaman cetak bersih dan memiliki ruang aman di sisi atas dan bawah tiap halaman.",
+                    "    - Gunakan teknik running header & running footer yang HANYA muncul saat @media print (di layar biasa WAJIB display: none;): pasang elemen .print-watermark-header (position: fixed; top: 0; left: 0; right: 0;) dan .print-watermark-footer (position: fixed; bottom: 0; left: 0; right: 0;), SERTA bungkus area soal di dalam struktur spacer cetak (misalnya wrapper tabel cetak dengan <thead>/<tfoot> ber-height aman ~12mm–14mm di @media print, atau margin/padding aman yang sinkron dengan @page) sehingga header & footer kustom muncul rapi di awal & akhir SETIAP halaman tanpa pernah menimpa teks soal di halaman 1, 2, dst.",
+                    ...(hdrTxt
+                      ? [
+                          `  * Custom Watermark Header (Awal Setiap Halaman):`,
+                          `    - Tampilkan teks persis: "${hdrTxt}"`,
+                          `    - Posisi: text-align: ${printWatermarkHeaderAlign}; di bagian paling atas setiap halaman cetak, ukuran font kecil rapi 10px–11px, warna abu-abu gelap/redup (#475569 / #64748b) agar tidak mengganggu keterbacaan soal, dengan garis pembatas tipis di bawahnya (border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;).`
+                        ]
+                      : []),
+                    ...(ftrTxt
+                      ? [
+                          `  * Custom Watermark Footer (Akhir Setiap Halaman):`,
+                          `    - Tampilkan teks persis: "${ftrTxt}"`,
+                          `    - Posisi: text-align: ${printWatermarkFooterAlign}; di bagian paling bawah setiap halaman cetak, ukuran font kecil senada 10px–11px, warna abu-abu gelap/redup (#475569 / #64748b), dengan garis pembatas tipis di atasnya (border-top: 1px solid #cbd5e1; padding-top: 4px;).`
+                        ]
+                      : []),
+                    "  * Jaga Tata Letak Soal Saat Cetak: WAJIB terapkan break-inside: avoid; page-break-inside: avoid; pada setiap kotak soal (.q-card) serta elemen tabel/gambar/pembahasan agar tidak ada satu pun soal yang terpotong di tengah-tengah saat berpindah halaman. Sembunyikan pula floating timer, tombol CEK, ikon G, tombol navigasi peta/tema/font di @media print dan paksa latar putih & teks hitam kontras agar hasil PDF bersih."
+                  ];
+                })()
+              : []),
+            `- Aturan penulisan sintaks/simbol (Prioritas Alternatif Unicode): ${aturanSimbol || "Prioritaskan karakter Unicode bersih (° ∠ √ π × ÷ ± ≈ ≠ ≤ ≥ ² ³ ₁ ₂ → ⇒) sebagai alternatif utama penulisan sintaks/simbol rumus agar terbaca universal tanpa sintaks LaTeX mentah."}.`,
+            `- Gambar ilustrasi & hotlinking (GitHub Pages): ${gambarIlustrasi}`,
+            ...(svgMitigasiStrict
+              ? (() => {
+                  const assetDirDisplay = assetDomainPathRaw
+                    ? assetDomainPathRaw
+                    : getDefaultAssetDomainPath();
+                  const assetImgSrcExample = `${assetDirDisplay.endsWith("/") ? assetDirDisplay : assetDirDisplay + "/"}nama-file.png`;
+                  if (!isQuantitativeOrVisual) {
+                    return [
+                      "",
+                      `CATATAN RINGKAS SVG & ASET GAMBAR (KONDISIONAL — MAPEL ${mapel.toUpperCase()}):`,
+                      `- Abaikan aturan teknis gambar/diagram <svg> apabila seluruh soal ${mapel} berbasis teks/wacana murni. Hanya jika ada butir di kisi-kisi yang membutuhkan ilustrasi/diagram <svg>, pastikan proporsi, label (min 14px, viewBox proporsional tanpa terpotong), dan kontras warna akurat (hitung koordinat via JS helper bila perlu).`,
+                      `- Untuk gambar kompleks yang tidak cocok digambar dengan SVG, sertakan URL sumber untuk diunduh dan simpan secara lokal di direktori ${assetDirDisplay} dengan tag <img src="${assetImgSrcExample}" alt="[deskripsi gambar]" style="max-width:100%;height:auto;border-radius:8px;"> (jangan hotlink liar di produksi).`
+                    ];
+                  }
+                  return [
+                    "",
+                    `PERINGATAN & ATURAN MITIGASI KELEMAHAN SVG (WAJIB DIPATUHI HANYA JIKA MENGHASILKAN <svg> PADA SOAL ${mapel.toUpperCase()}):`,
+                    "- Dalam menghasilkan gambar/diagram menggunakan <svg>, hindari 5 kesalahan fatal berikut:",
+                    "  1. Sudut & kemiringan garis tidak sesuai derajat soal (misalnya tertulis 30° atau 60°, tetapi sudut visualnya meleset atau label bertabrakan dengan garis).",
+                    "  2. Proyeksi bangun ruang 3D (kubus, balok, prisma, limas, tabung, kerucut) meleset di titik sudut atau garis putus-putus bagian dalam tidak presisi.",
+                    "  3. Kurva fungsi/parabola tidak memotong sumbu X/Y sesuai persamaan soal jika koordinatnya dikarang manual.",
+                    "  4. Label huruf titik sudut atau angka ukuran saling tumpang tindih (overlapping), terpotong batas viewBox, atau ukuran font terlalu kecil sehingga sulit dibaca di layar HP.",
+                    "  5. Skala proporsi antar sisi tidak masuk akal (misalnya panjang 12 cm dan lebar 2 cm digambar hampir sama panjang).",
+                    "- Untuk memitigasi seluruh kelemahan tersebut, terapkan standar teknis berikut di dalam kode HTML:",
+                    `  * Hitung Koordinat via JavaScript Helper: untuk diagram Kartesius, grafik fungsi, bangun datar berskala, pola titik (dot pattern), atau bangun ruang 3D sederhana, tulis fungsi JS kecil di dalam <${"script"}> yang menghitung titik koordinat secara matematis dan merendernya ke elemen <svg>, bukan mengarang angka koordinat mentah satu per satu.`,
+                    '  * Standar viewBox & Tipografi: setiap <svg> wajib memakai viewBox="0 0 400 260" (atau rasio serupa yang proporsional), memberi padding aman di sekeliling gambar agar label tidak terpotong, serta memakai ukuran teks minimal 14px–16px dengan kontras jelas agar nyaman dibaca di HP maupun desktop.',
+                    "  * Sinkronisasi Angka & Sudut: pastikan seluruh angka, satuan (cm, m, °, dll.), dan label pada teks soal, pilihan ganda, pembahasan, serta elemen visual benar-benar sinkron.",
+                    "- ATURAN ASET EKSTERNAL (UNTUK GAMBAR KOMPLEKS):",
+                    "  * Jika ada soal yang membutuhkan gambar sangat kompleks (seperti irisan bangun ruang rumit, denah berskala detail, atau ilustrasi konteks soal cerita yang rawan meleset jika digambar lewat SVG), JANGAN mengandalkan hotlink eksternal liar secara langsung di produksi akhir. Sebagai gantinya:",
+                    "    - Sertakan URL sumber aset eksternal yang relevan untuk diunduh secara manual.",
+                    `    - Arahkan penempatan aset tersebut agar diunduh dan disimpan ke dalam repositori GitHub / path domain milik sendiri di bawah direktori: ${assetDirDisplay}`,
+                    `    - Pada kode HTML soal tersebut, pasang tag <img src="${assetImgSrcExample}" alt="[deskripsi gambar ringkas]" style="max-width:100%;height:auto;border-radius:8px;"> dan sertakan catatan daftar URL asal yang perlu diunduh serta nama file tujuan di path domain/repositori tersebut.`
+                  ];
+                })()
+              : []),
+            ...(ghRawImages
+              ? (() => {
+                  const { baseUrl, cleanExt, cleanSlug, subfolder: effectiveGhSubfolder, mapelFolderSlug, forcedHtmlFilename } = getGhRawParts({
+                    ghUser,
+                    ghRepo,
+                    ghBranch,
+                    ghSubfolder,
+                    ghFolderSlug,
+                    ghImgExt,
+                    mapel,
+                    kelas,
+                    peruntukan,
+                    tahun
+                  });
+                  const sampleImgUrl1 = `${baseUrl}/1.${cleanExt}`;
+                  const sampleImgTag1 = `<img data-zoomable='true' style='width:100%;max-width:100%;height:auto;display:block;border-radius:10px;cursor:zoom-in;margin:8px 0 12px 0;' src='${sampleImgUrl1}' alt='Ilustrasi Soal ${mapel} 1'>`;
+                  const sampleTopicTag = `<img data-zoomable='true' style='width:100%;max-width:100%;height:auto;display:block;border-radius:10px;cursor:zoom-in;margin:8px 0 12px 0;' src='${baseUrl}/[nama-topik-soal-nomor-N].${cleanExt}' alt='Ilustrasi Soal ${mapel}'>`;
+                  if (ghImageSupplyMode === "no_image_yet") {
+                    return [
+                      "",
+                      `ATURAN PENAMAAN FILE & STATUS ASET GAMBAR (${mapel.toUpperCase()} — ${kelas}):`,
+                      `- NAMA FILE OUTPUT WAJIB (FORCED): File HTML hasil kerjamu untuk paket ${mapel} (${kelas}) WAJIB diberi nama PERSIS "${forcedHtmlFilename}" (diambil dari isian Subfolder Nama File tanpa ekstensi + ".html", jangan diubah menjadi nama lain).`,
+                      `- STATUS KESIAPAN FILE GAMBAR = BELUM ADA FILE GAMBAR / PAKET TEKS MURNI:`,
+                      `  * User BELUM menyiapkan atau mengunggah file gambar bernomor (1.${cleanExt}..N.${cleanExt}) maupun file gambar topik ke folder GitHub (${effectiveGhSubfolder}/${cleanSlug}/).`,
+                      `  * OLEH KARENA ITU: DILARANG KERAS menyisipkan tag <img src="${baseUrl}/{N}.${cleanExt}"> atau mengarang URL gambar .${cleanExt} yang tidak pernah diberitahukan ketersediaannya oleh user ke dalam QUESTIONS[].stimulus!`,
+                      `  * Susun seluruh soal ${mapel} sebagai wacana/teks murni (atau gunakan inline SVG sederhana hanya jika indikator kisi-kisi benar-benar mewajibkan diagram).`
+                    ];
+                  }
+                  if (ghImageSupplyMode === "named_topic_list") {
+                    return [
+                      "",
+                      `ATURAN SUPPLY GAMBAR BERNAMA TOPIK KE GITHUB REPO (${mapel.toUpperCase()} — ${kelas}):`,
+                      `- NAMA FILE OUTPUT WAJIB (FORCED): File HTML hasil kerjamu untuk paket ${mapel} (${kelas}) WAJIB diberi nama PERSIS "${forcedHtmlFilename}" (diambil persis dari Subfolder Nama File + ".html").`,
+                      `- Struktur target GitHub Raw aktif: Akun="${ghUser || DEFAULT_GH_USER}", Repo="${ghRepo || DEFAULT_GH_REPO}", Branch="${ghBranch || DEFAULT_GH_BRANCH}", Folder Mapel="${mapelFolderSlug}", Subfolder="${effectiveGhSubfolder}", Paket="${cleanSlug}", Ekstensi="${cleanExt}".`,
+                      `- Basis URL Raw Gambar: ${baseUrl}/[nama-file-persis-dari-daftar-user].${cleanExt}`,
+                      "- ATURAN ANTI-BROKEN IMAGE & SOAL TEKS MURNI (WAJIB):",
+                      `  1. Tag ${sampleTopicTag} HANYA boleh disisipkan pada nomor soal N yang memang memiliki file gambar sesuai daftar nama file (mis. nama-topik-soal-nomor-1-2-3.${cleanExt}) yang secara eksplisit saya berikan lewat prompt, file .txt, atau screenshot .jpg.`,
+                      `  2. Untuk soal berbasis teks/wacana murni tanpa gambar (mis. soal pemahaman bacaan ${mapel}) atau nomor yang TIDAK memiliki file gambar pada daftar dari user, DILARANG KERAS memaksakan tag <img> atau mengarang nama file .${cleanExt} baru.`
+                    ];
+                  }
+                  return [
+                    "",
+                    `ATURAN SUPPLY GAMBAR BERNOMOR KE GITHUB REPO (${mapel.toUpperCase()} — ${kelas} — HANYA UNTUK SOAL YANG BERGAMBAR):`,
+                    `- NAMA FILE OUTPUT WAJIB (FORCED): File HTML hasil kerjamu untuk paket ${mapel} (${kelas}) WAJIB diberi nama PERSIS "${forcedHtmlFilename}" (diambil persis dari isian Subfolder Nama File tanpa ekstensi + ".html", JANGAN diubah menjadi nama lain). Penulis/pengelola nanti akan mengunggah file "${forcedHtmlFilename}" tersebut ke GitHub dengan membuat subfolder "${cleanSlug}/" dan me-rename-nya di server menjadi index.html, sekaligus mengunggah gambar bernomor yang tersedia ke folder yang sama.`,
+                    `- Struktur target GitHub Raw untuk paket ${mapel} ini: Akun GitHub="${ghUser || DEFAULT_GH_USER}", Repo="${ghRepo || DEFAULT_GH_REPO}", Branch="${ghBranch || DEFAULT_GH_BRANCH}", Folder Mapel="${mapelFolderSlug}", Subfolder Materi="${effectiveGhSubfolder}", Subfolder Paket Soal="${cleanSlug}", Nama File HTML Output="${forcedHtmlFilename}", Ekstensi Gambar="${cleanExt}".`,
+                    `- Basis URL Raw Gambar: ${baseUrl}/{NOMOR_SOAL}.${cleanExt}`,
+                    "- KETENTUAN PENULISAN DI DALAM ARRAY QUESTIONS (ANTI-GAMBAR KOSONG / BROKEN IMAGE):",
+                    `  1. Tag <img ... src="${baseUrl}/{N}.${cleanExt}"> HANYA boleh disisipkan pada properti "stimulus" untuk nomor soal N yang BENAR-BENAR memiliki atau membutuhkan gambar sesuai lampiran materi, kisi-kisi, atau daftar file gambar yang user beritahukan ketersediaannya.`,
+                    `  2. UNTUK SOAL BERBASIS TEKS / WACANA MURNI TANPA GAMBAR (seperti kebanyakan soal teks ${mapel}, atau nomor soal yang file gambarnya belum pernah diberitahukan user tersedia): DILARANG KERAS memaksakan tag <img> bernomor {N}.${cleanExt}! Jangan membuat tag <img> jika nomor tersebut tidak bergambar.`,
+                    `  3. Contoh format tag & style jika Soal id: N memang bergambar (contoh untuk id: 1):`,
+                    `     "stimulus": "${sampleImgTag1} ..."`,
+                    "  4. Nomor file gambar WAJIB cocok 1-lawan-1 dengan nomor id soal bergambar pada materi referensi (jika soal nomor 1 teks murni -> TANPA <img>; jika soal nomor 3 bergambar -> 3." + cleanExt + ", dst.).",
+                    "  5. Untuk soal yang memang memakai gambar GitHub Raw ini, jangan menggantinya dengan ilustrasi SVG karangan sendiri. Pastikan renderQuestions() merender properti stimulus sebagai HTML sehingga tag <img> tampil utuh dan responsif."
+                  ];
+                })()
+              : []),
+            ...(panduanUploadPngGithub
+              ? (() => {
+                  const { baseUrl, cleanSlug, subfolder: effectiveGhSubfolder, forcedHtmlFilename } = getGhRawParts({
+                    ghUser,
+                    ghRepo,
+                    ghBranch,
+                    ghSubfolder,
+                    ghFolderSlug,
+                    ghImgExt,
+                    mapel,
+                    kelas,
+                    peruntukan,
+                    tahun
+                  });
+                  const assetDirHint = assetDomainPathRaw || getDefaultAssetDomainPath();
+                  return [
+                    "",
+                    "ATURAN WAJIB PANDUAN UPLOAD FILE GAMBAR .PNG KE SERVER GITHUB & STATUS GITHUB PAGES:",
+                    "- Apabila dalam menyertakan gambar di soal-soal akhir kamu menggunakan daftar nama file gambar .PNG yang saya berikan (lewat teks prompt, file .txt, atau screenshot .jpg) pada tag <img src='...'>, di akhir jawabanmu (setelah kode HTML final) wajib tuliskan 3 panduan berikut:",
+                    "  1) CARA UPLOAD KE SERVER GITHUB: langkah konkret mengunggah file .PNG (via web GitHub 'Add file -> Upload files' maupun git push).",
+                    `  2) FOLDER TUJUAN PERSIS (${mapel} — ${kelas}): sebutkan path folder exact di repo yang cocok 100% dengan src tag <img> (mis. untuk GitHub Raw unggah ke "${effectiveGhSubfolder}/${cleanSlug}/" sehingga cocok dengan ${baseUrl}/{namafile}.png bersama ${forcedHtmlFilename}/index.html; atau untuk path lokal unggah ke "${assetDirHint}" di root repo agar cocok dengan <img src="${assetDirHint}{namafile}.png"> — sertakan daftar nama file .PNG yang dipakai).`,
+                    "  3) STATUS GITHUB PAGES: jelaskan bahwa jika src memakai https://raw.githubusercontent.com/... pada repo Public maka untuk gambar saja TIDAK wajib mengaktifkan GitHub Pages (kecuali file HTML kuis ikut dibuka dari repo tersebut), sedangkan jika src memakai path relatif/root (/assets/YYYYMMDDHHmm/... atau ./...) atau URL *.github.io maka GitHub Pages WAJIB diaktifkan (Settings -> Pages -> Deploy from a branch)."
+                  ];
+                })()
+              : []),
+            ...(imgZoomModal
+              ? [
+                  "",
+                  "WIDGET MODAL ZOOM GAMBAR INTERAKTIF (WAJIB DISISIPKAN 1 KALI TEPAT SEBELUM </body>):",
+                  "- Untuk memastikan semua gambar soal (baik dari GitHub Raw PNG maupun gambar lainnya dengan data-zoomable='true') mudah dilihat detailnya di layar HP maupun desktop, tambahkan kode HTML + inline CSS + script Modal Zoom Interaktif berikut tepat sebelum tag penutup </body> (dengan fitur ketuk untuk perbesar, cubit 2 jari/pinch zoom, geser 1 jari saat di-zoom, double-tap reset/zoom, wheel zoom desktop, dan badge '🔍 Ketuk gambarnya : perbesar'):",
+                  "--- AWAL KODE MODAL ZOOM GAMBAR ---",
+                  '<div id="imgZoomModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.92);backdrop-filter:blur(6px);flex-direction:column;align-items:center;justify-content:center;padding:12px;">',
+                  '  <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:960px;margin-bottom:8px;color:#fff;font-family:sans-serif;font-size:13px;gap:8px;flex-wrap:wrap;">',
+                  '    <span id="zoomLevelBadge" style="background:rgba(255,255,255,.14);padding:5px 10px;border-radius:999px;">Zoom: 100%</span>',
+                  '    <div style="display:flex;gap:6px;flex-wrap:wrap;">',
+                  '      <button type="button" id="zoomOutBtn" style="border:none;background:#1e293b;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;">－</button>',
+                  '      <button type="button" id="zoomResetBtn" style="border:none;background:#1e293b;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;">100%</button>',
+                  '      <button type="button" id="zoomInBtn" style="border:none;background:#1e293b;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;">＋</button>',
+                  '      <button type="button" id="closeZoomBtn" style="border:none;background:#dc2626;color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:700;">✕ Tutup</button>',
+                  "    </div>",
+                  "  </div>",
+                  '  <div id="zoomViewport" style="position:relative;width:100%;max-width:960px;height:78vh;overflow:hidden;border-radius:14px;background:rgba(255,255,255,.04);display:flex;align-items:center;justify-content:center;touch-action:none;">',
+                  '    <img id="zoomedImg" src="" alt="Zoom gambar soal" style="max-width:95%;max-height:75vh;object-fit:contain;transform-origin:center center;transition:transform .08s ease-out;user-select:none;-webkit-user-drag:none;border-radius:8px;background:#fff;">',
+                  "  </div>",
+                  '  <div style="margin-top:8px;color:#cbd5e1;font-size:12px;font-family:sans-serif;text-align:center;">Cubit 2 jari untuk zoom • Geser 1 jari untuk menggeser • Ketuk luar gambar untuk menutup</div>',
+                  "</div>",
+                  `<${"script"}>`,
+                  "(function(){",
+                  '  var modal = document.getElementById("imgZoomModal");',
+                  '  var viewport = document.getElementById("zoomViewport");',
+                  '  var zoomedImg = document.getElementById("zoomedImg");',
+                  '  var badge = document.getElementById("zoomLevelBadge");',
+                  '  var scale = 1, tx = 0, ty = 0;',
+                  "  var startDist = 0, startScale = 1;",
+                  "  var dragging = false, startX = 0, startY = 0, lastTap = 0;",
+                  "  function applyTransform(){",
+                  '    zoomedImg.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";',
+                  '    badge.textContent = "Zoom: " + Math.round(scale * 100) + "%";',
+                  "  }",
+                  "  function resetZoom(){ scale = 1; tx = 0; ty = 0; applyTransform(); }",
+                  "  function openZoom(src, alt){",
+                  '    zoomedImg.src = src; zoomedImg.alt = alt || "Gambar soal";',
+                  '    resetZoom(); modal.style.display = "flex"; document.body.style.overflow = "hidden";',
+                  "  }",
+                  '  function closeZoom(){ modal.style.display = "none"; document.body.style.overflow = ""; }',
+                  '  function isZoomableImg(img){',
+                  '    if (!img || img.tagName !== "IMG") return false;',
+                  '    if (img.closest && img.closest("#imgZoomModal")) return false;',
+                  '    if (img.dataset && img.dataset.zoomable === "true") return true;',
+                  '    return (img.offsetWidth >= 60 || img.naturalWidth >= 60);',
+                  "  }",
+                  "  function decorateQuestionImages(){",
+                  '    document.querySelectorAll("img").forEach(function(img){',
+                  "      if (!isZoomableImg(img)) return;",
+                  '      if (!img.complete) { img.addEventListener("load", decorateQuestionImages, { once: true }); }',
+                  '      img.style.cursor = "zoom-in";',
+                  '      img.setAttribute("data-zoomable", "true");',
+                  '      if (!img.nextElementSibling || !img.nextElementSibling.classList.contains("img-zoom-hint")){',
+                  '        var hint = document.createElement("div");',
+                  '        hint.className = "img-zoom-hint";',
+                  '        hint.textContent = "🔍 Ketuk gambarnya : perbesar";',
+                  '        hint.style.cssText = "font-size:12px;color:#0ea5e9;margin:4px 0 8px 0;font-weight:700;cursor:pointer;display:inline-block;";',
+                  '        hint.addEventListener("click", function(ev){ ev.stopPropagation(); openZoom(img.src, img.alt); });',
+                  "        img.parentNode.insertBefore(hint, img.nextSibling);",
+                  "      }",
+                  "    });",
+                  "  }",
+                  '  document.addEventListener("click", function(e){',
+                  '    var img = e.target.closest ? e.target.closest("img") : null;',
+                  '    if (isZoomableImg(img)){',
+                  "      e.preventDefault(); e.stopPropagation();",
+                  "      openZoom(img.src, img.alt);",
+                  "    }",
+                  "  });",
+                  '  document.getElementById("zoomInBtn").onclick = function(){ scale = Math.min(4, +(scale + 0.5).toFixed(2)); applyTransform(); };',
+                  '  document.getElementById("zoomOutBtn").onclick = function(){ scale = Math.max(1, +(scale - 0.5).toFixed(2)); if (scale === 1){ tx = 0; ty = 0; } applyTransform(); };',
+                  '  document.getElementById("zoomResetBtn").onclick = resetZoom;',
+                  '  document.getElementById("closeZoomBtn").onclick = closeZoom;',
+                  '  modal.addEventListener("click", function(e){ if (e.target === modal || e.target === viewport) closeZoom(); });',
+                  '  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && modal.style.display === "flex") closeZoom(); });',
+                  '  viewport.addEventListener("wheel", function(e){',
+                  "    e.preventDefault();",
+                  "    var delta = e.deltaY < 0 ? 0.25 : -0.25;",
+                  "    scale = Math.min(4, Math.max(1, +(scale + delta).toFixed(2)));",
+                  "    if (scale === 1){ tx = 0; ty = 0; }",
+                  "    applyTransform();",
+                  "  }, { passive: false });",
+                  '  viewport.addEventListener("touchstart", function(e){',
+                  "    if (e.touches.length === 2){",
+                  "      startDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);",
+                  "      startScale = scale;",
+                  "    } else if (e.touches.length === 1){",
+                  "      var now = Date.now();",
+                  "      if (now - lastTap < 280){",
+                  "        if (scale > 1) resetZoom(); else { scale = 2.2; applyTransform(); }",
+                  "      }",
+                  "      lastTap = now;",
+                  "      if (scale > 1){ dragging = true; startX = e.touches[0].clientX - tx; startY = e.touches[0].clientY - ty; }",
+                  "    }",
+                  "  }, { passive: true });",
+                  '  viewport.addEventListener("touchmove", function(e){',
+                  "    if (e.touches.length === 2 && startDist > 0){",
+                  "      e.preventDefault();",
+                  "      var dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);",
+                  "      scale = Math.min(4, Math.max(1, +(startScale * (dist / startDist)).toFixed(2)));",
+                  "      if (scale === 1){ tx = 0; ty = 0; }",
+                  "      applyTransform();",
+                  "    } else if (e.touches.length === 1 && dragging && scale > 1){",
+                  "      e.preventDefault();",
+                  "      tx = e.touches[0].clientX - startX;",
+                  "      ty = e.touches[0].clientY - startY;",
+                  "      applyTransform();",
+                  "    }",
+                  "  }, { passive: false });",
+                  '  viewport.addEventListener("touchend", function(){ dragging = false; startDist = 0; });',
+                  '  window.addEventListener("load", decorateQuestionImages);',
+                  '  document.addEventListener("DOMContentLoaded", decorateQuestionImages);',
+                  "  setTimeout(decorateQuestionImages, 400);",
+                  "  if (window.MutationObserver && document.body){",
+                  "    new MutationObserver(function(){ decorateQuestionImages(); }).observe(document.body, { childList: true, subtree: true });",
+                  "  }",
+                  "})();",
+                  `</${"script"}>`,
+                  "--- AKHIR KODE MODAL ZOOM GAMBAR ---"
+                ]
+              : []),
+            "- Bentuklah menjadi aplikasi web kuis interaktif latihan online yang sudah memiliki pencocokan jawaban dan penjelasan/pembahasan.",
+            "- Cek ulang semua kunci jawaban sebelum menampilkan hasil agar tidak ada kunci yang keliru atau dikritik siswa sebagai jawaban ngawur.",
+            ...(autoJsonLd || autoMetaTags || googlebotCrawlable || seoSnippets || publishBaseUrl
+              ? [
+                  "",
+                  "SEO OTOMATIS, CRAWLABLE GOOGLEBOT & KODE PELACAKAN / VERIFIKASI:",
+                  ...(publishBaseUrl
+                    ? [
+                        `- Target URL Publikasi & Portabilitas Multi-Domain: halaman ini dipublikasikan pada base URL ${publishBaseUrl} (misalnya https://latihanonline.github.io/). Gunakan URL ini secara rapi hanya pada metadata canonical/OpenGraph (<link rel="canonical"> / og:url) bila perlu, dan DILARANG meng-hardcode nama domain ke dalam logika JavaScript (AF_PAGE_KEY, dataLayer.push, navigasi, atau tombol G wajib memakai location.hostname / location.pathname / path relatif agar file HTML 100% portabel jika kelak dipindahkan atau diduplikasi ke URL/domain lain).`
+                      ]
+                    : [
+                        "- Portabilitas Multi-Domain: DILARANG meng-hardcode nama domain di dalam logika JavaScript (gunakan location.hostname, location.pathname, dan path aset relatif agar kode jalan di GitHub Pages maupun domain lain)."
+                      ]),
+                  ...(autoMetaTags
+                    ? [
+                        `- Auto Meta Tags SEO: wajib sertakan di dalam <head> tag <title> yang deskriptif, <meta name="description"> ringkas & relevan (${mapel}, ${kelas}, ${peruntukan}), <meta name="keywords">, <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">, OpenGraph (og:title, og:description, og:type="website", og:locale="id_ID"), serta Twitter Card (twitter:card, twitter:title, twitter:description) yang terisi otomatis sesuai identitas soal.`
+                      ]
+                    : []),
+                  ...(autoJsonLd
+                    ? [
+                        `- Auto JSON-LD Schema.org: wajib sisipkan blok JSON-LD (type="application/ld+json") yang valid di dalam <head> menggunakan tipe @type ["Quiz", "LearningResource"] berisi name, description, educationalLevel ("${kelas}"), about ("${mapel}"), inLanguage "id", numberOfQuestions (${jumlahSoal}), serta properti hasPart yang merangkum daftar objek @type "Question" (text & educationalAlignment) agar terdeteksi sebagai structured data oleh Google.`
+                      ]
+                    : []),
+                  ...(googlebotCrawlable
+                    ? [
+                        modePeruntukanSoal === "real_exam" && realExamIdentityForm
+                          ? "- Crawlable by Googlebot + Selaras Modal Identitas Tahap 1 (#exam_identity_form): bangun struktur HTML semantik (<header>, <main>, <article>, <section>) serta render struktur konten soal, wacana, dan <script type=\"application/ld+json\"> secara nyata di dalam DOM saat halaman dimuat agar tetap crawlable oleh Googlebot tanpa tag noindex (bukan kanvas kosong). Pada saat yang sama, tampilkan #exam_identity_form sebagai modal/overlay di atas halaman pada Tahap 1 dan jalankan applyExamButtonLocks() untuk memberi disabled serta aria-disabled=\"true\" pada tombol-tombol di luar form identitas hingga #exam_submit_identity disubmit — JANGAN menyembunyikan/menghapus konten soal dari DOM awal untuk mencegah crawler membacanya."
+                          : "- Crawlable by Googlebot: bangun struktur HTML semantik (<header>, <main>, <article>, <section>) yang langsung dapat di-crawl Googlebot. Pastikan judul paket soal, pengantar kisi-kisi, daftar pertanyaan/wacana soal serta <script type=\"application/ld+json\"> tampil nyata di dalam DOM HTML saat halaman dimuat (bebas tag meta noindex), sehingga halaman HTML bukan kanvas kosong bagi crawler."
+                      ]
+                    : []),
+                  ...(seoSnippets
+                    ? [
+                        `- SNIPPET KODE GOOGLE TAG MANAGER (GTM) / ANALYTICS / ADSENSE / GSC VERIFICATION (WAJIB DISERTAKAN UTUH${publishBaseUrl ? ` — TARGET: ${publishBaseUrl}` : ""}):`,
+                        "  * Tempelkan seluruh potongan kode berikut PERSIS APA ADANYA (verbatim tanpa mengubah ID GTM, publisher AdSense, atau token verifikasi GSC) dengan penempatan resmi:",
+                        "    - Bagian script Google Tag Manager (<!-- Google Tag Manager --> ... <!-- End Google Tag Manager -->) WAJIB ditempatkan SEDEKAT MUNGKIN ke bagian paling atas di dalam <head> (segera setelah <meta charset> / <meta name=\"viewport\">).",
+                        "    - Bagian noscript Google Tag Manager (<!-- Google Tag Manager (noscript) --> ... <!-- End Google Tag Manager (noscript) -->) WAJIB ditempatkan TEPAT SETELAH tag pembuka <body>.",
+                        "    - DILARANG menempelkan tag gtag.js terpisah (seperti G-V3Y5RPJ0MW) di HTML maupun menyertakan ID GTM lain/placeholder (seperti GTM-TWWF5NWM atau GTM-XXXXXXX) di luar kontainer GTM resmi pada snippet di bawah ini (cukup satu set snippet aktif, lalu jika kelak pindah domain cukup ubah snippet atau tambah domain di kontainer GTM/GA4 terkait).",
+                        "--- AWAL SNIPPET KODE USER ---",
+                        seoSnippets,
+                        "--- AKHIR SNIPPET KODE USER ---"
+                      ]
+                    : [])
+                ]
+              : []),
+            ...(obfuscateQuestions
+              ? [
+                  "",
+                  "PROTEKSI / OBFUSCATION KHUSUS DATA ARRAY QUESTIONS (AMAN SEO, UX & UI):",
+                  `- Sandikan HANYA isi data di dalam array QUESTIONS beserta 1 fungsi dekoder UTF-8 berbasis TextEncoder/TextDecoder (JANGAN memakai eval() atau atob() mentah agar simbol Unicode & tag HTML/SVG tetap utuh bebas mojibake):`,
+                  obfuscateScope === "with_stem_stimulus"
+                    ? "  * Cakupan: sandikan field answer, explanation, wrongReasons, SERTA stimulus dan stem di dalam array QUESTIONS; pastikan dekoder mengembalikan string HTML/SVG secara utuh sebelum dirender ke DOM saat DOMContentLoaded agar halaman tetap crawlable."
+                    : "  * Cakupan: sandikan HANYA field answer, explanation, dan wrongReasons (biarkan stimulus dan stem terbaca normal di DOM untuk SEO).",
+                  `  * Pertahankan secara utuh (JANGAN di-obfuscate): <!DOCTYPE html>, <head>, <title>, <meta>, <${"script"} type="application/ld+json">, CSS, struktur HTML (<header>, <main>, <article class="q-card">, data-question-number, data-question-topic, .q-visual, #examIdentityOverlay), tema, font control, peta, timer, tombol G, GTM, skrip tracker send.js, serta nama fungsi inti kuis (renderQuestions, checkSingleQuestion, gradeAllQuestions, resetAllAnswers, updateProgressAndMap). Pastikan properti q.kisiNo dan q.topic di QUESTIONS tetap tersedia bersih untuk dataset DOM.`,
+                  "  * Tipe hasil dekode WAJIB 100% identik: string tunggal untuk PG ('A'..'E'), array untuk PGK (['A','C']), objek pernyataan untuk BS ({ S1:'B', S2:'S' }), serta pasangan untuk Menjodohkan."
+                ]
+              : []),
+            ...(clickOutStatTracker
+              ? (() => {
+                  const resolvedTrackerCategory = (() => {
+                    if (trackerCategoryMode && trackerCategoryMode !== "auto") return trackerCategoryMode;
+                    const p = String(peruntukan || "").trim().toUpperCase();
+                    if (/\b(TKA|UTBK|SNBT)\b/.test(p)) return "TKA / UTBK";
+                    if (/\bCPNS\b/.test(p)) return "CPNS";
+                    if (/\bKEDINASAN\b/.test(p)) return "Kedinasan";
+                    if (/\bTPA\b/.test(p)) return "TPA";
+                    if (/\bPSAS\b/.test(p)) return "PSAS";
+                    if (/\bASAS\b/.test(p)) return "ASAS";
+                    if (/\b(SEMESTER|PAT|PAS|UAS)\b/.test(p)) return "Ujian Semesteran";
+                    if (/\b(PTS|UTS)\b/.test(p)) return "PTS / UTS";
+                    if (/\b(ULHAR|ULANGAN\s*HARIAN|UH)\b/.test(p)) return "Ulangan Harian";
+                    if (/\b(TRY\s*OUT|TO)\b/.test(p)) return "Try Out";
+                    return peruntukan || "ASAS";
+                  })();
+                  const cleanQuizTitle = `${mapel} ${kelas} • ${peruntukan}${tahun ? " " + tahun : ""}`.replace(/\s+/g, " ").trim();
+                  return [
+                    "",
+                    "KOMPATIBILITAS TRACKER CLICKOUTSTAT (JALUR 1 SHOPEE & JALUR 2 EXAM TRACKER 6 DIMENSI):",
+                    "- ATURAN ISOLASI WAJIB:",
+                    `  1) Muat skrip pelacak tunggal ini di <head> atau tepat sebelum </body>: <${"script"} src="${trackerScriptUrl}" defer></${"script"}>`,
+                    "  2) JANGAN mengubah, menimpa, atau menghapus logika afclick / clickoutstat maupun event tombol Shopee (jika halaman memuat tautan/tombol Shopee atau affiliate lain, wajib pasang data-position='<posisi_snake_case>' seperti atas_soal, tengah_pembahasan, bawah_penutup pada link/tombol atau wadah langsungnya — DILARANG menaruh data-position pada <main>/<body> atau tombol soal ujian).",
+                    "  3) JANGAN membuat fetch() manual ke endpoint tracker ujian — seluruh pelacakan waktu, perpindahan soal, tab blur/visibilitychange, revisi jawaban, Ragu-ragu, dan koreksi otomatis dibaca oleh send.js dari kontrak DOM berikut:",
+                    "- BAGIAN 1 — META PAKET, IDENTITAS PRA-TES & KONTRAK DOM KARTU SOAL:",
+                    "  * Meta Paket & Kategori Tes di <head> (WAJIB):",
+                    `    - <meta name="quiz-title" content="${cleanQuizTitle}" />`,
+                    `    - <meta name="test-category" content="${resolvedTrackerCategory}" /> (gunakan kategori baku konsisten: TKA / UTBK | CPNS | Kedinasan | TPA | PSAS | ASAS | Ujian Semesteran | PTS / UTS | Ulangan Harian | Try Out)`,
+                    `    - <meta name="subject" content="${mapel}" /> dan <meta name="grade" content="${kelas}" />`,
+                    "  * Modal / Form Identitas Pra-Tes (Jika Ada): bungkus dengan id='examIdentityOverlay' (class 'identity-overlay', data-exam-identity-overlay), dan tambahkan class '.hidden' atau 'display: none' saat peserta klik Mulai agar timer Soal 1 ditahan selama modal terbuka. Beri atribut data-profile-field ('test_user_id', 'username', 'school_name'/'institution_name', 'grade_or_class', 'city', 'phone'/'email'/'position_or_role') pada inputnya dan simpan profil ke window.EXAM_PARTICIPANT_PAYLOAD (serta localStorage key 'EXAM_PARTICIPANT_PAYLOAD').",
+                    "  * Struktur Kartu Soal (Semua Mode: Scroll Penuh maupun 1-Soal-Per-Slide): setiap butir soal WAJIB dibungkus <article class='q-card' id='soal-1..N'> sesuai urutan tampil DOM, dengan 2 atribut wajib:",
+                    "    - data-question-number: nomor butir ASLI/permanen dari bank soal (String(q.kisiNo ?? q.displayNo)), meskipun soal diacak (buildShuffledExamQuestions) sehingga displayNo berubah menjadi 1..N agar agregasi lintas peserta tetap membandingkan butir asli yang sama.",
+                    "    - data-question-topic: nama topik/indikator/subtes yang bersih & konsisten (3–6 topik per paket, JANGAN campur tag 'PG'/'C3'/'HOTS' ke dalam data-question-topic; taruh tag tipe/kognitif di pill .q-tags terpisah).",
+                    "    - Di dalam renderQuestions(), tempelkan tepat setelah article.dataset.qIndex = qIdx;: article.dataset.questionNumber = String(q.kisiNo ?? q.displayNo); article.dataset.questionTopic = q.topic || '';",
+                    "- BAGIAN 2 — KONTRAK DOM PENGUKURAN ANALISIS 6 DIMENSI:",
+                    "  1) Pilihan Opsi & Deteksi Distraktor: PG/PGK gunakan .option-card atau .opt-btn dengan data-opt-key='A'..'E' huruf kapital, toggle .selected / .is-selected dan aria-pressed='true' saat dipilih (untuk PGK beri teks 'PGK'/'Kompleks' di .q-tags atau .opt-checkbox-mark); Benar-Salah bungkus tiap pernyataan di <tr class='bs-row'> berisi .bs-btn ('B'/'S' dengan .selected); Menjodohkan gunakan <select> di dalam .q-card. Pisahkan tombol non-jawaban (.btn-cek, .btn-ragu, .google-g-btn, .exp-box/.explanation-box) agar tidak memicu answer_changes palsu.",
+                    "  2) Penanda Koreksi, Skor Akhir & Dampak Revisi: pakai tombol .btn-cek (id='cek-btn-<id>'), #gradeAllBtn (scroll mode) atau #submitAllBtn -> #confirmSubmitNowBtn (slide/simulasi), serta #resetAllBtn. Pasca-koreksi tampilkan .exp-box.visible (atau .explanation-box.visible) dengan badge .exp-status.ok / .partial / .bad (atau .exp-status-badge), tandai opsi .correct-opt/.is-correct-reveal & .wrong-opt/.is-wrong-reveal, pasang data-answer-status='correct|partial|wrong|unanswered' dan data-correct-answer pada .q-card, serta tampilkan skor angka 0–100 di #statScore / .score-big / [data-exam-score].",
+                    "  3) Navigasi & Peta Soal: bungkus peta dengan .map-grid / .map-panel / .question-map berisi tombol .map-num-btn ber-atribut data-nav-question='<kisiNo>' (teks tombol tetap displayNo 1..N); bungkus prev/next di .slide-nav-bar / .quiz-nav dengan id/class mengandung 'prev'/'next'/'sebelum'/'selanjut'; tetap izinkan peserta melewati soal kosong lalu kembali lagi lewat peta.",
+                    "  4) Tombol 'Ragu-ragu': wajib sediakan tombol toggle per kartu dengan class '.btn-ragu' dan atribut 'data-ragu-btn' (toggle .is-ragu + aria-pressed='true' pada tombol dan data-ragu='true' / .is-ragu pada .q-card). ISOLASI KATA KUNCI: DILARANG memberi class .option-card/.opt-btn atau id/class/data-action berisi 'prev'/'next'/'kembali' pada tombol Ragu-ragu. Sinkronkan status kuning .is-ragu ke .map-num-btn (tanpa mengubah data-nav-question kisiNo), tampilkan peringatan daftar nomor Ragu-ragu di modal konfirmasi sebelum #confirmSubmitNowBtn, kunci .btn-ragu pasca-koreksi, dan bersihkan seluruh state Ragu-ragu saat #resetAllBtn.",
+                    "- BAGIAN 3 — KUALITAS PSIKOMETRIK MATERI SOAL & PENGECOH:",
+                    "  * Kelompokkan butir soal menjadi 3–6 nama topik (topic) yang seragam ejaannya; susun sebaran kesulitan (recall cepat, prosedural multi-langkah, dan HOTS bertingkat) dengan kisiNo terurut rapi (level C1–C6/L1–L3 taruh di .q-tags terpisah); bangun seluruh opsi pengecoh dari miskonsepsi nyata (bukan asal) lengkap dengan pembahasan diagnostik per opsi (wrongReasons)."
+                  ];
+                })()
+              : []),
+            ...(uploadedBoilerplate || externalStaticAssets
+              ? [
+                  "",
+                  "TEMPLATE BOILERPLATE & EXTERNAL STATIC CSS/JS/IMAGES (CANGKANG CODE HTML-CSS-JS):",
+                  ...(uploadedBoilerplate
+                    ? [
+                        `- [FILE TEMPLATE BOILERPLATE SUDAH DIUNGGAH]: Pengguna sudah mengunggah file template boilerplate HTML/CSS/JS${boilerplateFileName ? ` (bernama "${boilerplateFileName}")` : ""} ke dalam sesi chat ini.`,
+                        "  * WAJIB gunakan struktur cangkang HTML, kelas CSS, variabel tema, header/peta/timer, dan fungsi mesin kuis yang ada di dalam file template boilerplate tersebut secara langsung (JANGAN merombak ulang cangkang dari nol). Cukup sesuaikan metadata judul/<head>, isi array QUESTIONS, serta fitur tambahan terbaru yang diminta pada prompt ini."
+                      ]
+                    : []),
+                  ...(externalStaticAssets
+                    ? [
+                        "- [EXTERNAL STATIC CSS / JS SUDAH DIUNGGAH DI SERVER]: File static CSS dan static JS cangkang kuis SUDAH tersedia di server / server umum sebagai aset eksternal.",
+                        "  * Buatlah file HTML yang RINGAN & MODULAR dengan memanggil stylesheet/script eksternal berikut (JANGAN menulis ulang kode CSS/JS boilerplate mesin kuis secara inline apabila sudah ditangani file eksternal tersebut):",
+                        extCssUrl
+                          ? `  * URL Static CSS: wajib tautkan di dalam <head> dengan <link rel="stylesheet" href="${extCssUrl}">`
+                          : "  * URL Static CSS: belum diisi spesifik (jika memang dipisah, sisipkan komentar penanda atau tautkan placeholder <link rel=\"stylesheet\" href=\"[URL_CSS_EKSTERNAL]\">).",
+                        extJsUrl
+                          ? `  * URL Static JS: wajib tautkan di bagian bawah sebelum </body> dengan <${"script"} src="${extJsUrl}" defer></${"script"}>, dan letakkan definisi data konstanta soal (array QUESTIONS + konfigurasi paket halaman) di dalam HTML sebelum inisialisasi script eksternal tersebut agar langsung terbaca.`
+                          : `  * URL Static JS: belum diisi spesifik (sisipkan definisi array QUESTIONS lalu tautkan <${"script"} src="[URL_JS_EKSTERNAL]" defer></${"script"}> jika memakai script mesin kuis eksternal).`,
+                        extImgBaseUrl
+                          ? `  * URL Folder / Base Images: gunakan basis URL "${extImgBaseUrl}" untuk seluruh aset gambar/ikon statis umum yang dirujuk cangkang (kecuali gambar soal bernomor yang memakai path khusus GitHub Raw di atas jika ikut diaktifkan).`
+                          : "  * URL Folder / Base Images: ikuti aturan path gambar pada bagian gambar/aset di atas."
+                      ]
+                    : [])
+                ]
+              : []),
+            "",
+            `FORMAT & ARSITEKTUR KELUARAN: ${formatOutput}.`,
+            ...forcedFileLines
+          ].join("\n");
+        }
 
       function autoResizeTextarea(el) {
         if (!el) return;
@@ -5081,10 +5320,37 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
         previewEl.appendChild(codeFile);
       }
 
+      function syncStaticEngineStatusBadge() {
+        const badgeEl = document.getElementById("staticEngineStatusNote");
+        if (!badgeEl) return;
+        const extOn = document.getElementById("chkExternalStaticAssets").checked;
+        const contractOn = document.getElementById("chkStaticEngineContractMode")?.checked;
+        if (extOn && contractOn) {
+          badgeEl.style.background = "#dcfce7";
+          badgeEl.style.borderColor = "#86efac";
+          badgeEl.style.color = "#166534";
+          badgeEl.innerHTML =
+            "Status aktif: <strong>⚡ Mode Static Engine (Hemat Token — Kontrak Data QUIZ_CONFIG + QUESTIONS)</strong>. Prompt otomatis ringkas dan langsung menyertakan JSON konfigurasi sesuai semua opsi Blok 1–5.";
+        } else if (extOn) {
+          badgeEl.style.background = "#dbeafe";
+          badgeEl.style.borderColor = "#93c5fd";
+          badgeEl.style.color = "#1e3a8a";
+          badgeEl.innerHTML =
+            "Status aktif: <strong>External Static CSS/JS (Prompt Lengkap)</strong>. Centang <em>Mode Hemat Token</em> di atas jika ingin meringkas prompt ke format Kontrak Data saja.";
+        } else {
+          badgeEl.style.background = "#f8fafc";
+          badgeEl.style.borderColor = "#cbd5e1";
+          badgeEl.style.color = "#334155";
+          badgeEl.innerHTML =
+            "Status saat ini: <strong>Mode Standar (Single File HTML+CSS+JS Lengkap)</strong>. Unduh <code>quiz-engine.css</code> &amp; <code>quiz-engine.js</code>, unggah ke GitHub Pages (mis. folder <code>/assets/</code>), lalu klik <strong>Isi URL GitHub Otomatis &amp; Aktifkan</strong> untuk beralih ke mode hemat token.";
+        }
+      }
+
       function updatePromptOutput() {
         autoResizeAllTextareas();
         syncAllClearButtons();
         updateGhRawUrlPreview();
+        syncStaticEngineStatusBadge();
         document.getElementById("promptOutputBox").textContent = buildPromptText();
         if (!isRestoringFormState) {
           saveFormStateToStorage();
@@ -5187,6 +5453,36 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
             showFlashAlert("Template HTML/CSS/JS tautan pengumuman & download sertifikat disisipkan.");
           }
         });
+      }
+
+      function activateStaticEnginePreset(jumpToPanel = false) {
+        const pubBase = (document.getElementById("inpPublishBaseUrl").value.trim() || DEFAULT_PUBLISH_BASE_URL).replace(/\/+$/, "");
+        document.getElementById("chkExternalStaticAssets").checked = true;
+        const contractCb = document.getElementById("chkStaticEngineContractMode");
+        if (contractCb) contractCb.checked = true;
+        const cssInp = document.getElementById("inpExtCssUrl");
+        const jsInp = document.getElementById("inpExtJsUrl");
+        if (cssInp && !cssInp.value.trim()) cssInp.value = `${pubBase}/assets/quiz-engine.css?v=1`;
+        if (jsInp && !jsInp.value.trim()) jsInp.value = `${pubBase}/assets/quiz-engine.js?v=1`;
+        syncAllClearButtons();
+        updatePromptOutput();
+        if (jumpToPanel) {
+          const panel = document.getElementById("boilerplateExternalPanel");
+          if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        if (typeof showFlashAlert === "function") {
+          showFlashAlert("⚡ Mode Static Engine (Hemat Token) aktif! Prompt kini memakai kontrak QUIZ_CONFIG + QUESTIONS.");
+        }
+      }
+
+      const btnFillGithubEngineUrls = document.getElementById("btnFillGithubEngineUrls");
+      if (btnFillGithubEngineUrls) {
+        btnFillGithubEngineUrls.addEventListener("click", () => activateStaticEnginePreset(false));
+      }
+
+      const btnTopQuickStaticEngine = document.getElementById("btnTopQuickStaticEngine");
+      if (btnTopQuickStaticEngine) {
+        btnTopQuickStaticEngine.addEventListener("click", () => activateStaticEnginePreset(true));
       }
 
       function applyModelTkaAsliPreset(forceRealExamMode = false) {
@@ -5526,7 +5822,13 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
               seoNotes.push(`Nama File Wajib: ${getGhRawParts().forcedHtmlFilename}`);
             }
             if (document.getElementById("chkUploadedBoilerplate").checked) seoNotes.push("Template Boilerplate");
-            if (document.getElementById("chkExternalStaticAssets").checked) seoNotes.push("External Static CSS/JS/Images");
+            if (document.getElementById("chkExternalStaticAssets").checked) {
+              seoNotes.push(
+                document.getElementById("chkStaticEngineContractMode")?.checked
+                  ? "Mode Static Engine (Hemat Token QUIZ_CONFIG + QUESTIONS)"
+                  : "External Static CSS/JS/Images"
+              );
+            }
             if (document.getElementById("chkPrintWatermark").checked) seoNotes.push("Print Watermark Header/Footer");
             if (document.getElementById("chkObfuscateQuestions").checked) {
               const scopeTxt =
@@ -5760,6 +6062,8 @@ height="0" width="0" style="display:none;visibility:hidden"&gt;&lt;/iframe&gt;&l
           document.getElementById("chkUploadedBoilerplate").checked = false;
           document.getElementById("inpBoilerplateFileName").value = "";
           document.getElementById("chkExternalStaticAssets").checked = false;
+          const resetContractCb = document.getElementById("chkStaticEngineContractMode");
+          if (resetContractCb) resetContractCb.checked = true;
           document.getElementById("inpExtCssUrl").value = "";
           document.getElementById("inpExtJsUrl").value = "";
           document.getElementById("inpExtImgBaseUrl").value = "";
